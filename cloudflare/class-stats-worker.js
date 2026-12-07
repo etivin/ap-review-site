@@ -32,11 +32,21 @@
      GET  /api/class-stats/edits/list     every page's published edits (teacher)
      POST /api/class-stats/edits/save     {page, data} publish one page's edits; {} clears them (teacher)
      GET  /api/class-stats/edits/history?page=x  that page's last 30 publishes (teacher)
+     GET  /api/class-stats/polls.js       teacher polls on the home page, as a script (public; home-polls.js)
+     GET  /api/class-stats/polls/list     every teacher poll with its vote counts (teacher)
+     POST /api/class-stats/polls/save     {id?, data, live} make (no id) or edit a poll (teacher)
+     POST /api/class-stats/polls/delete   {id} delete a poll and its votes (teacher)
+     GET  /api/class-stats/cards.js       teacher flashcards and card changes, as a script (public)
+     GET  /api/class-stats/cards/list     every teacher card, hidden ones too (teacher)
+     POST /api/class-stats/cards/save     {unit, slot?, data, hidden} add or change a card (teacher)
+     POST /api/class-stats/cards/undo     {unit, slot} drop a change to an original card (teacher)
    Site edits (tables site_edits and site_edits_hist, made on first use): one row per page
    ("*" = colors and fonts for the whole site), made in the site editor on class-stats.html.
    Racing-game leaderboards (table scores, made on first use): one row per browser per game,
    its best score. Nothing personal; students see only the numbers.
    Home page polls (table poll_votes, made on first use): one row per browser per poll.
+   Teacher polls (table polls) are made on class-stats.html > Polls; fixed ones stay in POLLS.
+   Teacher flashcards (table custom_cards, made on first use): class-stats.html > Flashcards.
 
    Bindings: DB (D1 database "class-stats"), TEACHER_CODE (Secret). */
 
@@ -171,7 +181,84 @@ async function pollTable(env) {
   if (pollReady) return;
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS poll_votes (poll TEXT NOT NULL, who TEXT NOT NULL, " +
     "pick TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (poll, who))").run();
+  // polls made on class-stats.html > Polls (home-polls.js shows the live ones)
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS polls (id TEXT PRIMARY KEY, data TEXT NOT NULL, " +
+    "live INTEGER NOT NULL DEFAULT 1, made INTEGER NOT NULL, updated INTEGER NOT NULL)").run();
   pollReady = true;
+}
+// The choice keys of a poll: a fixed one in POLLS or one made on the teacher page.
+// live: only polls students can vote in now.
+async function pollKeys(env, poll, live) {
+  if (POLLS[poll]) return POLLS[poll];
+  if (!POLL_ID.test(poll || "")) return null;
+  await pollTable(env);
+  const r = await env.DB.prepare("SELECT data, live FROM polls WHERE id = ?").bind(poll).first();
+  if (!r || (live && !r.live)) return null;
+  try { return JSON.parse(r.data).choices.map(c => c.k); } catch (e) { return null; }
+}
+const POLL_ID = /^p[a-z0-9]{4,16}$/;
+function cleanPoll(d) {
+  if (!d || typeof d !== "object") return null;
+  const t = v => typeof v === "string" && v.indexOf("<") < 0 ? v.trim() : null;
+  const kicker = t(d.kicker || ""), q = t(d.q || ""), head = t(d.head || ""), msg = t(d.msg || "");
+  if (kicker === null || q === null || head === null || msg === null || !q || q.length > 300 ||
+      kicker.length > 80 || head.length > 200 || msg.length > 1500) return null;
+  if (!Array.isArray(d.choices) || d.choices.length < 2 || d.choices.length > 6) return null;
+  const seen = {}, choices = [];
+  for (const c of d.choices) {
+    const label = c && t(c.label || ""), reply = c && t(c.reply || "");
+    if (!c || !/^c[0-9]{1,2}$/.test(c.k || "") || seen[c.k] || !label || label.length > 120 ||
+        reply === null || reply.length > 400) return null;
+    seen[c.k] = 1;
+    choices.push({ k: c.k, label, reply });
+  }
+  return { kicker, q, head, msg, choices };
+}
+async function pollsJs(env) {
+  await pollTable(env);
+  const { results } = await env.DB.prepare("SELECT id, data FROM polls WHERE live = 1 ORDER BY made DESC").all();
+  const out = [];
+  for (const r of results) { try { const d = JSON.parse(r.data); d.id = r.id; out.push(d); } catch (e) {} }
+  return "/* Live polls from class-stats.html (served by the class-stats Worker). */" + NL +
+    "window.TEACHER_POLLS=" + JSON.stringify(out).split("<").join(BS + "u003c") + ";" + NL;
+}
+
+// Teacher flashcards (class-stats.html > Flashcards, card-maker.js): new cards and changes to
+// cards in flashcard-data.js. A change keeps the original term in data.b; cards.js, loaded right
+// after flashcard-data.js, swaps it in (or takes it out when hidden). New cards are added at the end.
+const CARD_TOPIC = /^[1-9]\.[0-9]{1,2}$/;
+function cleanCard(unit, d) {
+  if (!d || typeof d !== "object") return null;
+  const t = (v, max) => typeof v === "string" && v.indexOf("<") < 0 && v.trim() && v.length <= max ? v.trim() : null;
+  const term = t(d.term, 120), def = t(d.def, 1200);
+  if (!term || !def || typeof d.t !== "string" || !CARD_TOPIC.test(d.t) || d.t.split(".")[0] !== String(unit)) return null;
+  const out = { t: d.t, term, def };
+  if (d.b != null) { const b = t(d.b, 160); if (!b) return null; out.b = b; }
+  return out;
+}
+let cardsReady = false;
+async function cardsTable(env) {
+  if (cardsReady) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS custom_cards (unit INTEGER NOT NULL, slot INTEGER NOT NULL, " +
+    "data TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL, PRIMARY KEY (unit, slot))").run();
+  cardsReady = true;
+}
+async function cardsJs(env) {
+  await cardsTable(env);
+  const { results } = await env.DB.prepare("SELECT unit, data, hidden FROM custom_cards ORDER BY unit, slot").all();
+  const C = [];
+  for (const r of results) {
+    let d; try { d = JSON.parse(r.data); } catch (e) { continue; }
+    const x = { u: r.unit, t: d.t, term: d.term, def: d.def };
+    if (d.b) x.b = d.b;
+    if (r.hidden) x.h = 1;
+    if (!x.b && x.h) continue;
+    C.push(x);
+  }
+  return "/* Teacher flashcards from class-stats.html (served by the class-stats Worker). */" + NL +
+    "(function(){var D=window.FC_DATA;if(!D)return;var C=" + JSON.stringify(C).split("<").join(BS + "u003c") + ";" +
+    "C.forEach(function(x){var a=D[x.u];if(!a)return;if(!x.b){a.push([x.t,x.term,x.def]);return;}" +
+    "for(var j=0;j<a.length;j++)if(a[j][1]===x.b){if(x.h)a.splice(j,1);else a[j]=[x.t,x.term,x.def];return;}});})();" + NL;
 }
 async function pollCounts(env, poll) {
   const { results } = await env.DB.prepare(
@@ -179,7 +266,7 @@ async function pollCounts(env, poll) {
   ).bind(poll).all();
   const counts = {};
   let n = 0;
-  for (const k of POLLS[poll]) counts[k] = 0;
+  for (const k of (await pollKeys(env, poll, false)) || []) counts[k] = 0;
   for (const r of results) if (r.pick in counts) { counts[r.pick] = r.n; n += r.n; }
   return { poll, n, counts };
 }
@@ -211,6 +298,8 @@ function cleanStyle(s) {
   if (col(s.bg)) o.bg = s.bg;
   if (EDIT_FONTS.indexOf(s.ff) >= 0) o.ff = s.ff;
   for (const k of ["fs", "mt", "mb"]) if (typeof s[k] === "string" && EDIT_SIZE.test(s[k])) o[k] = s[k];
+  if (typeof s.w === "string" && /^[0-9]{1,4}(px|%)$/.test(s.w)) o.w = s.w;
+  for (const k of ["h", "mh"]) if (typeof s[k] === "string" && /^([0-9]{1,4}px|auto)$/.test(s[k])) o[k] = s[k];
   if (["400", "700", "900"].indexOf(s.fw) >= 0) o.fw = s.fw;
   if (["italic", "normal"].indexOf(s.fi) >= 0) o.fi = s.fi;
   if (["left", "center", "right"].indexOf(s.ta) >= 0) o.ta = s.ta;
@@ -376,7 +465,7 @@ export default {
 
       if (path === "/api/class-stats/vote" && req.method === "POST") {
         const b = await req.json().catch(() => null);
-        const opts = b && POLLS[b.poll];
+        const opts = b && typeof b.poll === "string" ? await pollKeys(env, b.poll, true) : null;
         if (!opts || !WHO.test(b.who || "") || opts.indexOf(b.pick) < 0) {
           return json(req, { error: "bad vote" }, 400);
         }
@@ -389,14 +478,114 @@ export default {
 
       if (path === "/api/class-stats/poll" && req.method === "GET") {
         const poll = url.searchParams.get("poll") || "";
-        if (!POLLS[poll]) return json(req, { error: "bad poll" }, 400);
+        if (!(await pollKeys(env, poll, false))) return json(req, { error: "bad poll" }, 400);
         await pollTable(env);
         return json(req, await pollCounts(env, poll));
       }
 
+      if (path === "/api/class-stats/polls.js" && req.method === "GET") {
+        return new Response(await pollsJs(env), {
+          headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "public, max-age=60" }
+        });
+      }
+
+      if (path === "/api/class-stats/cards.js" && req.method === "GET") {
+        return new Response(await cardsJs(env), {
+          headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "public, max-age=60" }
+        });
+      }
+
       if (path.indexOf("/api/class-stats/custom/") === 0 || path.indexOf("/api/class-stats/board/") === 0 ||
-          path.indexOf("/api/class-stats/edits/") === 0 || path === "/api/class-stats/report") {
+          path.indexOf("/api/class-stats/edits/") === 0 || path.indexOf("/api/class-stats/polls/") === 0 ||
+          path.indexOf("/api/class-stats/cards/") === 0 || path === "/api/class-stats/report") {
         if (!teacher(req, env)) return json(req, { error: "wrong code" }, 403);
+      }
+
+      if (path === "/api/class-stats/polls/list" && req.method === "GET") {
+        await pollTable(env);
+        const { results } = await env.DB.prepare("SELECT id, data, live, made, updated FROM polls ORDER BY made DESC").all();
+        const out = [];
+        for (const r of results) {
+          let d; try { d = JSON.parse(r.data); } catch (e) { continue; }
+          out.push({ id: r.id, live: !!r.live, made: r.made, updated: r.updated, data: d, counts: await pollCounts(env, r.id) });
+        }
+        return json(req, { polls: out });
+      }
+
+      if (path === "/api/class-stats/polls/save" && req.method === "POST") {
+        const b = await req.json().catch(() => null);
+        const data = cleanPoll(b && b.data);
+        if (!data || typeof b.live !== "boolean") return json(req, { error: "bad poll" }, 400);
+        await pollTable(env);
+        const now = Date.now();
+        if (b.id == null) {
+          const id = "p" + now.toString(36);
+          await env.DB.prepare("INSERT INTO polls (id, data, live, made, updated) VALUES (?, ?, ?, ?, ?)")
+            .bind(id, JSON.stringify(data), b.live ? 1 : 0, now, now).run();
+          return json(req, { id });
+        }
+        if (!POLL_ID.test(b.id)) return json(req, { error: "bad id" }, 400);
+        const r = await env.DB.prepare("UPDATE polls SET data = ?, live = ?, updated = ? WHERE id = ?")
+          .bind(JSON.stringify(data), b.live ? 1 : 0, now, b.id).run();
+        if (!r.meta || !r.meta.changes) return json(req, { error: "not found" }, 404);
+        return json(req, { id: b.id });
+      }
+
+      if (path === "/api/class-stats/polls/delete" && req.method === "POST") {
+        const b = await req.json().catch(() => null);
+        if (!b || !POLL_ID.test(b.id || "")) return json(req, { error: "bad id" }, 400);
+        await pollTable(env);
+        await env.DB.prepare("DELETE FROM polls WHERE id = ?").bind(b.id).run();
+        await env.DB.prepare("DELETE FROM poll_votes WHERE poll = ?").bind(b.id).run();
+        return json(req, { ok: true });
+      }
+
+      if (path === "/api/class-stats/cards/list" && req.method === "GET") {
+        await cardsTable(env);
+        const { results } = await env.DB.prepare("SELECT unit, slot, data, hidden, updated FROM custom_cards ORDER BY unit, slot").all();
+        return json(req, { cards: results.map(r => ({ unit: r.unit, slot: r.slot, hidden: !!r.hidden, updated: r.updated, data: JSON.parse(r.data) })) });
+      }
+
+      if (path === "/api/class-stats/cards/save" && req.method === "POST") {
+        const b = await req.json().catch(() => null);
+        const unit = b && b.unit;
+        if (!Number.isInteger(unit) || unit < 1 || unit > 9) return json(req, { error: "bad card" }, 400);
+        const data = cleanCard(unit, b.data);
+        const hidden = b.hidden === true ? 1 : 0;
+        if (!data) return json(req, { error: "bad card" }, 400);
+        await cardsTable(env);
+        const now = Date.now();
+        let slot = Number.isInteger(b.slot) ? b.slot : null;
+        if (slot == null && data.b) {
+          // one row per original card: a second change to it updates the first
+          const { results } = await env.DB.prepare("SELECT slot, data FROM custom_cards WHERE unit = ?").bind(unit).all();
+          for (const r of results) { try { if (JSON.parse(r.data).b === data.b) slot = r.slot; } catch (e) {} }
+        }
+        if (slot == null) {
+          const row = await env.DB.prepare("SELECT COALESCE(MAX(slot) + 1, 0) AS s FROM custom_cards WHERE unit = ?").bind(unit).first();
+          slot = row ? row.s : 0;
+          if (slot > 4999) return json(req, { error: "too many cards" }, 400);
+          await env.DB.prepare("INSERT INTO custom_cards (unit, slot, data, hidden, updated) VALUES (?, ?, ?, ?, ?)")
+            .bind(unit, slot, JSON.stringify(data), hidden, now).run();
+          return json(req, { unit, slot });
+        }
+        const r = await env.DB.prepare("UPDATE custom_cards SET data = ?, hidden = ?, updated = ? WHERE unit = ? AND slot = ?")
+          .bind(JSON.stringify(data), hidden, now, unit, slot).run();
+        if (!r.meta || !r.meta.changes) return json(req, { error: "not found" }, 404);
+        return json(req, { unit, slot });
+      }
+
+      if (path === "/api/class-stats/cards/undo" && req.method === "POST") {
+        // drop a change to an original card, so the card goes back to flashcard-data.js
+        const b = await req.json().catch(() => null);
+        if (!b || !Number.isInteger(b.unit) || !Number.isInteger(b.slot)) return json(req, { error: "bad request" }, 400);
+        await cardsTable(env);
+        const old = await env.DB.prepare("SELECT data FROM custom_cards WHERE unit = ? AND slot = ?").bind(b.unit, b.slot).first();
+        if (!old) return json(req, { error: "not found" }, 404);
+        let d = {}; try { d = JSON.parse(old.data); } catch (e) {}
+        if (!d.b) return json(req, { error: "only changes to original cards can be undone; hide a new card instead" }, 400);
+        await env.DB.prepare("DELETE FROM custom_cards WHERE unit = ? AND slot = ?").bind(b.unit, b.slot).run();
+        return json(req, { ok: true });
       }
 
       if (path === "/api/class-stats/edits/list" && req.method === "GET") {

@@ -44,12 +44,14 @@
   var TOKENS = ['ink', 'mid', 'muted', 'red', 'white', 'paper', 'border', 'border2', 'cream'];
   var HEX = /^#[0-9a-f]{6}$/i;
   var TOK = /^var\(--(ink|mid|muted|red|white|paper|border|border2|cream)\)$/;
-  var SIZE = /^\d{1,3}(\.\d{1,2})?(px|rem|em)$/;
+  var SIZE = /^[0-9]{1,3}([.][0-9]{1,2})?(px|rem|em)$/;
+  var WIDTH = /^[0-9]{1,4}(px|%)$/, HEIGHT = /^([0-9]{1,4}px|auto)$/;
   var SAFE_TAGS = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, BR: 1, A: 1, SPAN: 1, SMALL: 1, SUB: 1, SUP: 1, MARK: 1, CODE: 1 };
   var DROP_TAGS = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, LINK: 1, META: 1, svg: 1, SVG: 1, TEMPLATE: 1, FORM: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1, BUTTON: 1 };
   // Parts of the page that scripts build from data files: style and move them as a whole only.
   var DATA_SEL = '#mcq-root,.wd-mount,.ufc-mount,.sg-mount,.bd-mount,.vs-mount,.sp-mount,.spice-mount,.gl-mount,' +
-    '#review-games,#tl-list,#daily-tivin,#sb-nav-items,.walk-mount,#walk-root,#cum-root,#fc-app,.tg-poll';
+    '#review-games,#tl-list,#daily-tivin,#sb-nav-items,.walk-mount,#walk-root,#cum-root,#fc-app,.tg-poll,.hp-poll,' +
+    '#deck-list,#br-body,#sv-card,#cs-topics';
 
   function pageKey(path) {
     var p = (path || location.pathname).replace(/^\/+/, '').replace(/\.html$/, '').replace(/\/+$/, '');
@@ -154,6 +156,10 @@
     if (/^(left|center|right)$/.test(s.ta || '')) both.push('text-align:' + s.ta + '!important');
     if (s.mt && SIZE.test(s.mt)) both.push('margin-top:' + s.mt + '!important');
     if (s.mb && SIZE.test(s.mb)) both.push('margin-bottom:' + s.mb + '!important');
+    // size from the editor's corner handle: never wider than the space it sits in
+    if (s.w && WIDTH.test(s.w)) both.push('width:' + s.w + '!important;max-width:100%!important;box-sizing:border-box!important');
+    if (s.h && HEIGHT.test(s.h)) both.push('height:' + s.h + '!important');
+    if (s.mh && HEIGHT.test(s.mh) && s.mh !== 'auto') both.push('min-height:' + s.mh + '!important');
     if (both.length) out += X + ' ' + sel + '{' + both.join(';') + '}';
     if (light.length) out += LIGHT + ' ' + sel + '{' + light.join(';') + '}';
     if (s.ff && FONTS[s.ff]) out += X + ' ' + sel + ',' + X + ' ' + sel + ' *{font-family:' + FONTS[s.ff][0] + '!important}';

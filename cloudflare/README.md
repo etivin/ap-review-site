@@ -74,6 +74,15 @@ D1 console: just paste the updated `class-stats-worker.js` into the dashboard an
 `*tivinteaches.com/api/class-stats*` already covers `/api/class-stats/edits.js`. To undo every site
 edit at once, run `DELETE FROM site_edits;` (history stays, so Versions can bring them back).
 
+Polls and flashcards (added 2026-12-07): the "Polls" tab on `class-stats.html` saves to the table
+`polls` (one row per poll; votes stay in `poll_votes`), and the "Flashcards" tab saves to
+`custom_cards` (one row per new card or changed card; a change keeps the original term so it can
+be undone). Both are created on first use; paste the updated Worker and Deploy. Live polls are
+served as `/api/class-stats/polls.js` (read by `home-polls.js` on the home page) and cards as
+`/api/class-stats/cards.js` (loaded right after `flashcard-data.js` on the unit pages and
+`flashcards.html`). New cards have their own review ids (from the term), so deleting a row only
+removes that card.
+
 To start fresh (for example, a new school year), run `DELETE FROM answers;` in the D1 console.
 Don't delete rows from `custom_qs`: students' saved progress points at those slots.
 To turn it off, delete the route; the site stops showing class results.

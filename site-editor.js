@@ -137,6 +137,7 @@
       '#se-toast.bad{background:#850015}' +
       '#se-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:2147483001;display:none;align-items:center;justify-content:center}' +
       '#se-modal .box{background:#fff;padding:18px 20px;max-width:520px;width:92vw;max-height:80vh;overflow:auto}' +
+      '#se-modal .box.wide{max-width:980px;max-height:88vh}' +
       '#se-modal table{width:100%;border-collapse:collapse;font-size:.86rem}#se-modal td{padding:6px 4px;border-top:1px solid #ddd0b8}' +
       '.se-open{margin:6px 0 18px}' +
       '@media(max-width:860px){.se-side{width:250px}}';
@@ -196,6 +197,7 @@
   }
   function modal(html) {
     $('se-modal').style.display = html ? 'flex' : 'none';
+    $('se-modal-box').classList.remove('wide');
     if (html) $('se-modal-box').innerHTML = html;
   }
 
@@ -289,8 +291,11 @@
       sel: mk('div', 'border:2px solid #2a6fdb;display:none;box-shadow:0 0 0 9999px rgba(0,0,0,0)'),
       tag: mk('div', 'background:#2a6fdb;color:#fff;font:700 11px/1 Lato,sans-serif;padding:4px 6px;display:none;letter-spacing:.04em'),
       grip: mk('div', 'background:#2a6fdb;color:#fff;font:700 14px/1 sans-serif;padding:5px 7px;display:none;pointer-events:auto;cursor:grab;touch-action:none;user-select:none'),
-      line: mk('div', 'background:#e0115f;height:4px;display:none')
+      line: mk('div', 'background:#e0115f;height:4px;display:none'),
+      size: mk('div', 'width:16px;height:16px;background:#fff;border:3px solid #2a6fdb;display:none;pointer-events:auto;cursor:nwse-resize;touch-action:none'),
+      dims: mk('div', 'background:#1a1a12;color:#fff;font:700 11px/1 Lato,sans-serif;padding:4px 6px;display:none')
     };
+    ui.size.title = 'Drag to resize';
     ui.grip.textContent = '✥ drag';
     ui.grip.title = 'Drag to move this block';
     var st = doc.createElement('style'); st.setAttribute('data-se-ui', '');
@@ -301,14 +306,19 @@
     var stop = function (e) {
       if (mode !== 'edit' || isUi(e.target)) return;
       if (editing && editing.contains(e.target)) return;
+      if (e.type !== 'submit' && opener(e.target)) return;      // buttons, tabs and menus still work
       e.preventDefault(); e.stopPropagation();
     };
     doc.addEventListener('click', function (e) {
       if (mode !== 'edit' || isUi(e.target)) return;
-      if (editing && editing.contains(e.target)) return;
-      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      if (editing && editing.contains(e.target)) { e.preventDefault(); e.stopPropagation(); return; }   // typing: no actions
       finishEdit();
+      var ctl = opener(e.target);
       select(pick(e.target));
+      if (ctl) return;                                           // one click opens it and selects it
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (a && !isUi(a)) toast('Links to other pages open from the side panel (Open this link).');
     }, true);
     ['mousedown', 'mouseup', 'submit', 'auxclick', 'pointerup'].forEach(function (t) { doc.addEventListener(t, stop, true); });
     doc.addEventListener('dblclick', function (e) {
@@ -329,6 +339,7 @@
       onKey(e);
     }, true);
     ui.grip.addEventListener('pointerdown', dragStart);
+    ui.size.addEventListener('pointerdown', sizeStart);
     (function loop() {
       if (!win || win.closed || doc !== win.document) return;
       place(ui.sel, sel, true);
@@ -336,6 +347,24 @@
     })();
   }
   function isUi(el) { return el && el.closest && !!el.closest('[data-se-ui]'); }
+  // A control that opens something on this page (tab, section, menu, Show button). Links to
+  // other pages are left out: they open from the side panel, so a double-click can edit their words.
+  var OPENERS = 'button,summary,[data-tab],[role="tab"],[role="button"],[aria-expanded],[aria-controls],[onclick],' +
+    'label,input[type="checkbox"],input[type="radio"],select,.tab,.fold-btn,a[href^="#"]';
+  function opener(el) {
+    var c = el && el.closest && el.closest(OPENERS);
+    if (!c || isUi(c)) return null;
+    // a link to another page inside a button-like wrapper still does not leave the page
+    if (c.tagName !== 'A' && linkOf(el) && c.contains(linkOf(el))) return null;
+    return c;
+  }
+  function linkOf(el) {
+    var a = el && el.closest && el.closest('a[href]');
+    if (!a) return null;
+    var h = a.getAttribute('href') || '';
+    if (/^(#|javascript:|mailto:)/i.test(h)) return null;
+    return a;
+  }
   function keyOf(el) {
     if (!el) return null;
     if (el === doc.body) return 'body';
@@ -358,7 +387,7 @@
   }
   function place(box, el, withTools) {
     if (!box) return;
-    if (!el || !el.isConnected) { box.style.display = 'none'; if (withTools) { ui.tag.style.display = 'none'; ui.grip.style.display = 'none'; } return; }
+    if (!el || !el.isConnected) { box.style.display = 'none'; if (withTools) { ui.tag.style.display = 'none'; ui.grip.style.display = 'none'; ui.size.style.display = 'none'; } return; }
     var r = el.getBoundingClientRect();
     box.style.display = 'block';
     box.style.left = (r.left - 3) + 'px'; box.style.top = (r.top - 3) + 'px';
@@ -370,6 +399,8 @@
       ui.tag.style.left = Math.max(0, r.left - 3) + 'px'; ui.tag.style.top = top + 'px';
       ui.grip.style.display = editing ? 'none' : 'block';
       ui.grip.style.left = Math.max(0, r.right - 70) + 'px'; ui.grip.style.top = top + 'px';
+      ui.size.style.display = editing || drag ? 'none' : 'block';
+      if (!sizing) { ui.size.style.left = (r.right - 5) + 'px'; ui.size.style.top = (r.bottom - 5) + 'px'; }
     }
   }
   function hover(el) { if (ui.hover) place(ui.hover, el && el !== sel ? el : null); }
@@ -547,6 +578,85 @@
     if (hadText && k.charAt(0) !== '@') reload(); else { restyle(); side(); }
   }
 
+  /* ---------- flashcards (card-maker.js) ---------- */
+  function cardInfo() {
+    if (!sel || !doc) return null;
+    var m = sel.closest('.ufc-mount') || (sel.querySelector && sel.querySelector('.ufc-mount'));
+    var hub = cur === 'flashcards' && (sel.closest('#sv-card,#br-body,#deck-list,#study') || sel.querySelector('#sv-card'));
+    if (!m && !hub) return null;
+    var tEl = m ? m.querySelector('.ufc-term') : doc.querySelector('#sv-card .term');
+    var term = tEl ? tEl.textContent.trim() : '';
+    var u = m ? +m.getAttribute('data-unit') : 0;
+    if (!u && term && win.FC_DATA) Object.keys(win.FC_DATA).forEach(function (k) { if ((win.FC_DATA[k] || []).some(function (r) { return r[1] === term; })) u = +k; });
+    return { unit: u || window.CLASS_UNIT || 1, term: term };
+  }
+  function cardBox() {
+    var c = cardInfo(); if (!c || !window.CARDMAKER) return '';
+    return '<div class="se-sec" style="margin-top:4px"><h3>Flashcards (Unit ' + c.unit + ')</h3>' +
+      (c.term ? '<p class="tip">Card showing: <b>' + esc(c.term) + '</b></p>' : '') +
+      '<div class="r">' + (c.term ? '<button type="button" data-act="card-edit" data-u="' + c.unit + '" data-term="' + esc(c.term) + '">Edit this card</button>' : '') +
+      '<button type="button" class="g" data-act="card-add" data-u="' + c.unit + '">Add a new card</button>' +
+      '<button type="button" class="g" data-act="card-all" data-u="' + c.unit + '">All Unit ' + c.unit + ' cards</button></div>' +
+      '<p class="tip">Card changes go live right away (they are not part of the page draft) and show for students within a minute.</p></div>';
+  }
+  function cardModal(a, u, term) {
+    modal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">Flashcards</h3>' +
+      '<button type="button" class="g" id="se-cm-close">Close</button></div><div id="se-cm"></div>');
+    $('se-modal-box').classList.add('wide');
+    $('se-modal-box').onclick = function (e) { if (e.target.id === 'se-cm-close') { $('se-modal-box').classList.remove('wide'); modal(null); } };
+    CARDMAKER.render($('se-cm'), { unit: +u, edit: a === 'card-edit' ? term : null, add: a === 'card-add',
+      onSaved: function (t) { toast(t + ' Reload the page in a minute to see it here.'); } });
+  }
+
+  /* ---------- resizing (corner handle) ---------- */
+  var sizing = null;
+  var MEDIA = { IMG: 1, VIDEO: 1, CANVAS: 1, SVG: 1, svg: 1, PICTURE: 1 };
+  var TEXTY = { P: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, LI: 1, SPAN: 1, A: 1, LABEL: 1, B: 1, STRONG: 1, EM: 1, I: 1 };
+  function sizeStart(e) {
+    if (!sel || editing) return;
+    e.preventDefault(); e.stopPropagation();
+    ui.size.setPointerCapture(e.pointerId);
+    var r = sel.getBoundingClientRect(), el = sel;
+    var kind = MEDIA[el.tagName] ? 'media' : el.tagName === 'IFRAME' ? 'frame' : (TEXTY[el.tagName] || canType(el)) ? 'text' : 'box';
+    sizing = { el: el, x: e.clientX, y: e.clientY, w: r.width, h: r.height, kind: kind, nw: null, nh: null };
+    var move = function (ev) {
+      var s = sizing; if (!s) return;
+      var w = Math.max(24, Math.round(s.w + ev.clientX - s.x));
+      var pw = s.el.parentElement ? s.el.parentElement.clientWidth : w;
+      if (pw && w > pw) w = pw;
+      s.nw = w;
+      s.el.style.setProperty('width', w + 'px', 'important');
+      s.el.style.setProperty('max-width', '100%', 'important');
+      if (s.kind === 'media') s.el.style.setProperty('height', 'auto', 'important');
+      else if (s.kind !== 'text') {
+        var h = Math.max(20, Math.round(s.h + ev.clientY - s.y));
+        s.nh = h;
+        s.el.style.setProperty(s.kind === 'frame' ? 'height' : 'min-height', h + 'px', 'important');
+      }
+      ui.size.style.left = (ev.clientX - 8) + 'px'; ui.size.style.top = (ev.clientY - 8) + 'px';
+      ui.dims.style.display = 'block';
+      ui.dims.style.left = (ev.clientX + 14) + 'px'; ui.dims.style.top = (ev.clientY + 10) + 'px';
+      ui.dims.textContent = w + (s.nh ? ' x ' + s.nh : '') + ' px';
+    };
+    var up = function () {
+      ui.size.removeEventListener('pointermove', move);
+      ui.size.removeEventListener('pointerup', up);
+      ui.size.removeEventListener('pointercancel', up);
+      ui.dims.style.display = 'none';
+      var s = sizing; sizing = null;
+      ['width', 'max-width', 'height', 'min-height'].forEach(function (p) { s.el.style.removeProperty(p); });
+      if (s.nw == null) return;
+      var extra = { w: s.nw + 'px' };
+      if (s.kind === 'media') extra.h = 'auto';
+      if (s.kind === 'frame' && s.nh) extra.h = s.nh + 'px';
+      if (s.kind === 'box' && s.nh && Math.abs(s.nh - s.h) > 4) extra.mh = s.nh + 'px';
+      setStyle('w', extra.w, extra);
+    };
+    ui.size.addEventListener('pointermove', move);
+    ui.size.addEventListener('pointerup', up);
+    ui.size.addEventListener('pointercancel', up);
+  }
+
   /* ---------- dragging ---------- */
   var drag = null;
   function dragStart(e) {
@@ -643,8 +753,17 @@
         h += '<div class="r">' + (typable ? '<button type="button" data-act="type">Edit words</button>' : '') +
           '<button type="button" class="g" data-act="parent">Select the box around it</button></div>';
       }
+      var lk = linkOf(sel);
+      if (lk) h += '<div class="r"><span class="l">Link to ' + esc((lk.getAttribute('href') || '').slice(0, 40)) + '</span>' +
+        '<button type="button" class="g" data-act="openlink">Open this link</button></div>';
+      h += cardBox();
+      var bw = Math.round(sel.getBoundingClientRect().width);
+      h += '<div class="r"><span class="l">Block size (' + bw + ' px wide' + (s.w ? ', set by you' : '') + ')</span>' +
+          '<button type="button" class="g" data-act="wfull">Full width</button>' +
+          (s.w || s.h || s.mh ? '<button type="button" class="g" data-act="wreset">Reset size</button>' : '') +
+          '<span class="tip" style="width:100%;margin:0">Or drag the square handle at its bottom-right corner.</span></div>';
       h += '<div class="r"><span class="l">Font</span><select data-style="ff">' + opt(FONT_NAMES, s.ff || '') + '</select></div>' +
-        '<div class="r"><span class="l">Size (' + px + ' px now)</span>' +
+        '<div class="r"><span class="l">Text size (' + px + ' px now)</span>' +
           '<button type="button" class="g" data-act="size" data-v="-2">A-</button><button type="button" class="g" data-act="size" data-v="2">A+</button>' +
           (s.fs ? '<button type="button" class="g" data-act="size" data-v="0">Reset</button>' : '') + '</div>' +
         '<div class="r"><span class="l">Weight and style</span><select data-style="fw">' + opt([['', 'Default'], ['400', 'Normal'], ['700', 'Bold'], ['900', 'Extra bold']], s.fw || '') + '</select>' +
@@ -702,6 +821,15 @@
     else if (a === 'reset') resetEl();
     else if (a === 'unhide') unhide(b.dataset.k);
     else if (a === 'unvar') setTheme(b.dataset.scope, 'var', b.dataset.var, null);
+    else if (a === 'wfull') setStyle('w', '100%', { h: null, mh: null });
+    else if (a === 'wreset') setStyle('w', null, { h: null, mh: null });
+    else if (a === 'openlink') {
+      var lk = linkOf(sel); if (!lk) return;
+      var url; try { url = new URL(lk.getAttribute('href'), win.location.href); } catch (er) { return; }
+      if (url.origin !== location.origin) { window.open(url.href, '_blank', 'noopener'); return; }
+      finishEdit(); sel = null; frame.src = url.pathname.replace(/^\//, '') + url.search + url.hash || 'index.html';
+    }
+    else if (a === 'card-edit' || a === 'card-add' || a === 'card-all') cardModal(a, b.dataset.u, b.dataset.term);
   }
   function setColor(prop, v) {
     var extra = null;

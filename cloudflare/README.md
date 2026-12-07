@@ -67,6 +67,13 @@ Teacher questions: one row per question (unit, slot, the question as JSON with i
 A slot is never reused, so "Remove" on the teacher page only hides a question. Images are
 shrunk in the browser before saving (under about 650 KB each).
 
+Site edits (added 2026-12-07): the "Edit the site" tab on `class-stats.html` publishes to the
+tables `site_edits` (one row per page, `*` = whole-site colors and fonts) and `site_edits_hist`
+(the last 30 publishes per page). Both are created on first use, so there is nothing to run in the
+D1 console: just paste the updated `class-stats-worker.js` into the dashboard and Deploy. The route
+`*tivinteaches.com/api/class-stats*` already covers `/api/class-stats/edits.js`. To undo every site
+edit at once, run `DELETE FROM site_edits;` (history stays, so Versions can bring them back).
+
 To start fresh (for example, a new school year), run `DELETE FROM answers;` in the D1 console.
 Don't delete rows from `custom_qs`: students' saved progress points at those slots.
 To turn it off, delete the route; the site stops showing class results.

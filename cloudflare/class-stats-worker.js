@@ -28,6 +28,12 @@
      POST /api/class-stats/board/remove   {game, who} delete a score (teacher)
      POST /api/class-stats/vote           {poll, who, pick} save or change this browser's vote, reply with counts
      GET  /api/class-stats/poll?poll=x    vote counts for one home page poll
+     GET  /api/class-stats/edits.js       published site edits as a script (public; site-edits.js applies them)
+     GET  /api/class-stats/edits/list     every page's published edits (teacher)
+     POST /api/class-stats/edits/save     {page, data} publish one page's edits; {} clears them (teacher)
+     GET  /api/class-stats/edits/history?page=x  that page's last 30 publishes (teacher)
+   Site edits (tables site_edits and site_edits_hist, made on first use): one row per page
+   ("*" = colors and fonts for the whole site), made in the site editor on class-stats.html.
    Racing-game leaderboards (table scores, made on first use): one row per browser per game,
    its best score. Nothing personal; students see only the numbers.
    Home page polls (table poll_votes, made on first use): one row per browser per poll.
@@ -178,6 +184,104 @@ async function pollCounts(env, poll) {
   return { poll, n, counts };
 }
 
+// Site edits from the site editor (class-stats.html > Edit the site). site-edits.js cleans
+// the text again in the browser; this keeps the stored copy to known fields and sizes.
+const EDIT_PAGE = /^(\*|[a-z0-9-]{1,40})$/;
+const EDIT_KEY = /^((body|#[A-Za-z0-9_-]{1,80})(>[a-z0-9-]{1,12}:[0-9]{1,4}){0,40}|@[a-z0-9]{1,16})$/;
+const EDIT_HEX = /^#[0-9a-fA-F]{6}$/;
+const EDIT_TOK = /^var\(--(ink|mid|muted|red|white|paper|border|border2|cream)\)$/;
+const EDIT_SIZE = /^[0-9]{1,3}(\.[0-9]{1,2})?(px|rem|em)$/;
+const EDIT_FONTS = ["lato", "nunito", "source", "oswald", "system", "georgia", "playfair", "merri", "baskerville", "slab", "courier"];
+const EDIT_TOKENS = ["ink", "mid", "muted", "red", "white", "paper", "border", "border2", "cream"];
+const EDIT_BAD = /<\s*(script|style|iframe|object|embed|link|meta)|<[^>]*\son[a-z]+\s*=|javascript:/i;
+const HIST_KEEP = 30;
+let editsReady = false;
+async function editsTable(env) {
+  if (editsReady) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS site_edits (page TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS site_edits_hist (page TEXT NOT NULL, data TEXT NOT NULL, ts INTEGER NOT NULL)").run();
+  editsReady = true;
+}
+function cleanStyle(s) {
+  if (!s || typeof s !== "object") return null;
+  const o = {};
+  const col = v => typeof v === "string" && (EDIT_HEX.test(v) || EDIT_TOK.test(v));
+  if (col(s.c)) o.c = s.c;
+  if (s.cAll === true) o.cAll = true;
+  if (col(s.bg)) o.bg = s.bg;
+  if (EDIT_FONTS.indexOf(s.ff) >= 0) o.ff = s.ff;
+  for (const k of ["fs", "mt", "mb"]) if (typeof s[k] === "string" && EDIT_SIZE.test(s[k])) o[k] = s[k];
+  if (["400", "700", "900"].indexOf(s.fw) >= 0) o.fw = s.fw;
+  if (["italic", "normal"].indexOf(s.fi) >= 0) o.fi = s.fi;
+  if (["left", "center", "right"].indexOf(s.ta) >= 0) o.ta = s.ta;
+  return Object.keys(o).length ? o : null;
+}
+function cleanTheme(d, o) {
+  if (d.vars && typeof d.vars === "object") {
+    const v = {};
+    for (const k of EDIT_TOKENS) if (typeof d.vars[k] === "string" && EDIT_HEX.test(d.vars[k])) v[k] = d.vars[k];
+    if (Object.keys(v).length) o.vars = v;
+  }
+  if (EDIT_FONTS.indexOf(d.fontBody) >= 0) o.fontBody = d.fontBody;
+  if (EDIT_FONTS.indexOf(d.fontHead) >= 0) o.fontHead = d.fontHead;
+}
+function cleanText(h) {
+  return typeof h === "string" && h.length <= 20000 && !EDIT_BAD.test(h) ? h : null;
+}
+// Returns the clean copy of one page's edits, or null if anything is malformed.
+function cleanEdits(page, d) {
+  if (!d || typeof d !== "object") return null;
+  const o = {};
+  cleanTheme(d, o);
+  if (page === "*") return o;
+  if (d.els) {
+    if (typeof d.els !== "object") return null;
+    const keys = Object.keys(d.els);
+    if (keys.length > 3000) return null;
+    const els = {};
+    for (const k of keys) {
+      const e = d.els[k];
+      if (!EDIT_KEY.test(k) || !e || typeof e !== "object") return null;
+      const x = {};
+      if (typeof e.fp === "string" && e.fp.length <= 80) x.fp = e.fp;
+      if (typeof e.ot === "string" && /^[a-z0-9]{1,12}$/.test(e.ot)) x.ot = e.ot;
+      if (e.h != null) { const h = cleanText(e.h); if (h === null) return null; x.h = h; }
+      const s = cleanStyle(e.s); if (s) x.s = s;
+      if (e.hide === 1 || e.hide === true) x.hide = 1;
+      if (x.h != null || x.s || x.hide) els[k] = x;
+    }
+    o.els = els;
+  }
+  if (d.adds) {
+    if (!Array.isArray(d.adds) || d.adds.length > 400) return null;
+    o.adds = [];
+    for (const a of d.adds) {
+      if (!a || !/^[a-z0-9]{1,16}$/.test(a.id || "") || !EDIT_KEY.test(a.after || "") ||
+          ["h2", "h3", "p", "note"].indexOf(a.kind) < 0) return null;
+      const h = cleanText(a.h || ""); if (h === null) return null;
+      o.adds.push({ id: a.id, kind: a.kind, after: a.after, h });
+    }
+  }
+  if (d.moves) {
+    if (!Array.isArray(d.moves) || d.moves.length > 1500) return null;
+    o.moves = [];
+    for (const m of d.moves) {
+      if (!m || !EDIT_KEY.test(m.k || "") || !EDIT_KEY.test(m.to || "") || (m.before != null && !EDIT_KEY.test(m.before))) return null;
+      o.moves.push({ k: m.k, to: m.to, before: m.before || null });
+    }
+  }
+  return o;
+}
+async function editsJs(env) {
+  await editsTable(env);
+  const { results } = await env.DB.prepare("SELECT page, data FROM site_edits").all();
+  const pages = {};
+  for (const r of results) { try { pages[r.page] = JSON.parse(r.data); } catch (e) {} }
+  const data = JSON.stringify({ pages }).split("<").join(BS + "u003c");
+  return "/* Site edits from class-stats.html (served by the class-stats Worker). */" + NL +
+    "window.SITE_EDITS=" + data + ";" + NL;
+}
+
 function escHtml(s) {
   return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
@@ -244,6 +348,12 @@ export default {
         });
       }
 
+      if (path === "/api/class-stats/edits.js" && req.method === "GET") {
+        return new Response(await editsJs(env), {
+          headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "public, max-age=60" }
+        });
+      }
+
       if (path === "/api/class-stats/score" && req.method === "POST") {
         const b = await req.json().catch(() => null);
         if (!b || GAMES.indexOf(b.game) < 0 || !WHO.test(b.who || "") ||
@@ -285,8 +395,42 @@ export default {
       }
 
       if (path.indexOf("/api/class-stats/custom/") === 0 || path.indexOf("/api/class-stats/board/") === 0 ||
-          path === "/api/class-stats/report") {
+          path.indexOf("/api/class-stats/edits/") === 0 || path === "/api/class-stats/report") {
         if (!teacher(req, env)) return json(req, { error: "wrong code" }, 403);
+      }
+
+      if (path === "/api/class-stats/edits/list" && req.method === "GET") {
+        await editsTable(env);
+        const { results } = await env.DB.prepare("SELECT page, data, updated FROM site_edits").all();
+        const pages = {};
+        for (const r of results) { try { pages[r.page] = { data: JSON.parse(r.data), updated: r.updated }; } catch (e) {} }
+        return json(req, { pages });
+      }
+
+      if (path === "/api/class-stats/edits/save" && req.method === "POST") {
+        const raw = await req.text();
+        if (raw.length > 600000) return json(req, { error: "too big" }, 400);
+        let b = null; try { b = JSON.parse(raw); } catch (e) {}
+        const page = b && b.page;
+        const data = typeof page === "string" && EDIT_PAGE.test(page) ? cleanEdits(page, b.data) : null;
+        if (!data) return json(req, { error: "bad edits" }, 400);
+        await editsTable(env);
+        const now = Date.now(), text = JSON.stringify(data);
+        await env.DB.prepare("INSERT INTO site_edits (page, data, updated) VALUES (?, ?, ?) " +
+          "ON CONFLICT (page) DO UPDATE SET data = excluded.data, updated = excluded.updated").bind(page, text, now).run();
+        await env.DB.prepare("INSERT INTO site_edits_hist (page, data, ts) VALUES (?, ?, ?)").bind(page, text, now).run();
+        await env.DB.prepare("DELETE FROM site_edits_hist WHERE page = ? AND ts NOT IN " +
+          "(SELECT ts FROM site_edits_hist WHERE page = ? ORDER BY ts DESC LIMIT ?)").bind(page, page, HIST_KEEP).run();
+        return json(req, { page, updated: now, data });
+      }
+
+      if (path === "/api/class-stats/edits/history" && req.method === "GET") {
+        const page = url.searchParams.get("page") || "";
+        if (!EDIT_PAGE.test(page)) return json(req, { error: "bad page" }, 400);
+        await editsTable(env);
+        const { results } = await env.DB.prepare("SELECT data, ts FROM site_edits_hist WHERE page = ? ORDER BY ts DESC LIMIT ?")
+          .bind(page, HIST_KEEP).all();
+        return json(req, { page, versions: results.map(r => ({ ts: r.ts, data: JSON.parse(r.data) })) });
       }
 
       if (path === "/api/class-stats/board/list" && req.method === "GET") {

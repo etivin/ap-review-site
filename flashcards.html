@@ -887,6 +887,19 @@ body.studying .fh-home{display:none}
   // Deep link from a unit page: flashcards.html#u3 opens the Decks tab with Unit 3 highlighted.
   var m = (location.hash || '').match(/^#u(\d)$/);
   if (m) settings.tab = 'decks';
+  // Deep link from midterm.html: flashcards.html#midterm opens Custom Study with the semester exam's
+  // cards picked (Units 1 to 4, plus Topics 5.1 and 5.2), using the normal unit and topic chips.
+  if (location.hash === '#midterm') {
+    settings.tab = 'custom';
+    cs.units = { '1': true, '2': true, '3': true, '4': true, '5': true };
+    cs.topics = {};
+    ALL.forEach(function (c) { if (c.unit <= 4 || c.topic === '5.1' || c.topic === '5.2') cs.topics[c.topic] = true; });
+    var mt = document.createElement('p');
+    mt.className = 'section-sub';
+    mt.style.cssText = 'margin-bottom:14px;font-weight:700;color:var(--ink)';
+    mt.innerHTML = 'Midterm set: Units 1 to 4, plus Topics 5.1 and 5.2. Press <b>Study these</b>, or switch "Which cards" to Every matching card to go through all of them. <a href="midterm.html">Back to the Midterm Review page</a>';
+    $('pane-custom').insertBefore(mt, $('pane-custom').firstChild);
+  }
   showTab(settings.tab);
   if (m) {
     var row = document.querySelector('.deck-row[data-deck="u' + m[1] + '"]');

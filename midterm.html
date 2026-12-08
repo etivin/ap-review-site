@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Midterm Review: AP World History Semester Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  --sw:270px;
+  --cream:#f9f6ef;--white:#fff;--paper:#f3ece0;--border:#ddd0b8;--border2:#b8a478;
+  --ink:#1a1a12;--mid:#48483a;--muted:#7a7860;
+  --red:#b0001c;--red-d:#850015;--red-bg:#fdf1f3;
+  --sh:0 1px 4px rgba(0,0,0,.07);--shm:0 6px 24px rgba(0,0,0,.13)
+}
+body{background:var(--cream);color:var(--ink);font-family:Lato,system-ui,sans-serif;line-height:1.65;min-height:100vh;display:flex}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sw);background:var(--ink);display:flex;flex-direction:column;overflow-y:auto;z-index:300;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.12) transparent}
+.sb-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.09);flex-shrink:0}
+.sb-badge{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;padding:4px 10px;margin-bottom:10px}
+.sb-title{color:#fff;font-size:1.05rem;font-weight:700;line-height:1.25}
+.sb-sub{color:rgba(255,255,255,.38);font-weight:700;font-size:.72rem;margin-top:4px}
+.sb-nav{padding:12px 0;flex:1}
+.sb-group-label{padding:14px 20px 4px;font-weight:700;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.28)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 20px;color:rgba(255,255,255,.6);cursor:pointer;font-size:.88rem;font-weight:500;border-left:3px solid transparent;transition:all .13s;user-select:none;text-decoration:none}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,.05)}
+.nav-item.active{color:#fff;border-left-color:var(--red);background:rgba(176,0,28,.13)}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);flex-shrink:0}
+.nav-item.active .nav-dot{background:var(--red)}
+.sb-divider{height:1px;background:rgba(255,255,255,.08);margin:10px 0}
+.sb-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.sb-back{display:block;background:var(--red);color:#fff;text-align:center;padding:10px 16px;font-weight:700;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:background .15s}
+.sb-back:hover{background:var(--red-d)}
+
+/* MAIN */
+.main-wrap{margin-left:var(--sw);flex:1;min-height:100vh;display:flex;flex-direction:column;min-width:0}
+.top-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 36px;height:66px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.top-bar-title{font-size:1.2rem;font-weight:700;color:var(--ink);line-height:1.2;letter-spacing:-.02em}
+.top-bar-sub{font-weight:700;font-size:.65rem;color:var(--muted);letter-spacing:.08em;margin-top:2px}
+.top-bar-tag{font-weight:700;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;padding:6px 14px;background:var(--red-bg);color:var(--red);border:1px solid rgba(176,0,28,.18)}
+.page-content{padding:36px 40px 90px;flex:1;max-width:960px}
+
+.section-label{font-weight:700;font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+.section-heading{letter-spacing:-.02em;font-size:clamp(1.6rem,3vw,2.3rem);font-weight:900;margin-bottom:10px;line-height:1.1}
+.section-sub{color:var(--mid);font-size:1.02rem;max-width:680px}
+.hero{border-left:4px solid var(--red);padding:2px 0 2px 22px;margin-bottom:26px}
+
+/* PRACTICE BUTTONS */
+.mt-go{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:26px}
+.mt-btn{display:flex;flex-direction:column;gap:6px;background:var(--ink);color:#fff;text-decoration:none;padding:20px 22px;box-shadow:var(--shm);border-bottom:4px solid var(--red);transition:transform .15s,box-shadow .15s}
+.mt-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.2)}
+.mt-btn i{font-style:normal;font-weight:700;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+.mt-btn b{font-size:1.25rem;font-weight:900;letter-spacing:-.01em;line-height:1.2}
+.mt-btn span{font-size:.88rem;line-height:1.5;opacity:.78}
+.mt-btn em{margin-top:8px;align-self:flex-start;font-style:normal;font-weight:700;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;background:var(--red);color:#fff;padding:9px 14px}
+
+/* JUMP BAR */
+.mt-jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.mt-jump a{font-weight:700;font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--border);background:var(--white);color:var(--mid);text-decoration:none;transition:all .13s}
+.mt-jump a:hover{border-color:var(--red);color:var(--red)}
+
+/* GUIDE */
+.mt-sec{margin-top:40px;scroll-margin-top:90px}
+.mt-sec h2{font-size:1.4rem;font-weight:900;letter-spacing:-.01em;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--border)}
+.mt-sec h3{font-size:.7rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin:20px 0 8px}
+.mt-sec p{color:var(--mid);margin-bottom:10px;max-width:760px}
+.mt-sec ul,.mt-sec ol{padding-left:22px;color:var(--mid);max-width:780px}
+.mt-sec li{margin-bottom:7px}
+.mt-sec li::marker{color:var(--red)}
+.mt-sec strong{color:var(--ink)}
+.mt-big{background:var(--white);border:1px solid var(--border);border-left:4px solid var(--red);padding:12px 16px;margin-bottom:6px;box-shadow:var(--sh)}
+.mt-big p{margin:0;color:var(--ink)}
+.mt-q{font-size:1.15rem;font-weight:900;color:var(--ink) !important;line-height:1.35}
+.mt-card{background:var(--white);border:1px solid var(--border);padding:16px 20px;box-shadow:var(--sh)}
+.mt-talk{background:var(--paper);border:1px solid var(--border);padding:4px 18px 8px;margin-top:6px}
+.mt-talk h3{margin-top:12px}
+
+.mt-tbl-wrap{overflow-x:auto;margin:14px 0 4px;border:1px solid var(--border);box-shadow:var(--sh)}
+.mt-tbl{border-collapse:collapse;width:100%;background:var(--white);font-size:.92rem}
+.mt-tbl th,.mt-tbl td{border:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top;color:var(--mid)}
+.mt-tbl thead th{background:var(--ink);color:#fff;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;border-color:var(--ink)}
+.mt-tbl tbody th{color:var(--ink);font-weight:900;background:var(--paper);white-space:nowrap}
+.mt-big-tbl{min-width:720px}
+
+.back-to-top{position:fixed;right:22px;bottom:22px;z-index:200;display:flex;align-items:center;gap:8px;padding:11px 16px;background:var(--ink);color:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 24px rgba(0,0,0,.28);font-family:inherit;font-weight:700;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .2s,visibility .2s,background .15s}
+.back-to-top.show{opacity:1;visibility:visible;transform:none}
+.back-to-top:hover{background:var(--red)}
+
+@media(max-width:900px){
+  body{flex-direction:column}
+  .sidebar{position:relative;width:100%;height:auto}
+  .sb-nav{display:none}
+  .main-wrap{margin-left:0}
+  .page-content{padding:24px 16px 70px}
+  .top-bar{padding:0 16px}
+}
+@media(max-width:640px){.mt-go{grid-template-columns:1fr}.top-bar-tag{display:none}}
+@media(max-width:520px){.back-to-top{right:14px;bottom:14px;padding:11px 13px}.back-to-top .bt-label{display:none}}
+@media print{.sidebar,.top-bar,.mt-go,.mt-jump,.back-to-top,#mc-bar{display:none !important}.main-wrap{margin-left:0}}
+</style>
+<link rel="stylesheet" href="mission-theme.css">
+<script src="mc-mode.js?v=20261112"></script>
+<link rel="stylesheet" href="theme.css?v=20261112b">
+<script>try{if(localStorage.getItem('mcTheme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<script defer src="theme.js?v=20261112"></script>
+<script defer src="bedtime.js?v=20261018"></script><script src="seasonal.js?v=20261123"></script><script src="/api/class-stats/edits.js"></script><script src="site-edits.js?v=20261207b"></script><script defer src="pomodoro.js"></script><link rel="stylesheet" href="brand.css"><script defer src="brand.js"></script><script defer src="search.js?v=20261112"></script>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-badge">APWH</div>
+    <div class="sb-title">Midterm Review</div>
+    <div class="sb-sub">Semester Exam, Dec. 15 to 18</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-group-label">Practice</div>
+    <a href="cumulative.html?midterm=1" class="nav-item"><span class="nav-dot"></span>Midterm MCQs</a>
+    <a href="flashcards.html#midterm" class="nav-item"><span class="nav-dot"></span>Midterm Flashcards</a>
+    <div class="sb-divider"></div>
+    <div class="sb-group-label">This guide</div>
+    <a href="#glance" class="nav-item"><span class="nav-dot"></span>Exam at a glance</a>
+    <a href="#how" class="nav-item"><span class="nav-dot"></span>How to use this guide</a>
+    <a href="#big" class="nav-item"><span class="nav-dot"></span>The Big Picture</a>
+    <a href="#u1" class="nav-item"><span class="nav-dot"></span>Unit 1: The Global Tapestry</a>
+    <a href="#u2" class="nav-item"><span class="nav-dot"></span>Unit 2: Networks of Exchange</a>
+    <a href="#u3" class="nav-item"><span class="nav-dot"></span>Unit 3: Land-Based Empires</a>
+    <a href="#u4" class="nav-item"><span class="nav-dot"></span>Unit 4: Transoceanic Interconnections</a>
+    <a href="#u5" class="nav-item"><span class="nav-dot"></span>Unit 5 so far: Revolutions</a>
+    <a href="#connect" class="nav-item"><span class="nav-dot"></span>Connections across units</a>
+    <a href="#skills" class="nav-item"><span class="nav-dot"></span>Skills check</a>
+    <a href="#prompts" class="nav-item"><span class="nav-dot"></span>Practice prompts</a>
+    <a href="#plan" class="nav-item"><span class="nav-dot"></span>Study plan</a>
+  </nav>
+  <div class="sb-footer">
+    <a href="./" class="sb-back">&#8592; Back to All Units</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-wrap">
+<div class="top-bar">
+  <div>
+    <div class="top-bar-title">Midterm Review</div>
+    <div class="top-bar-sub">Units 1 to 4 and the start of Unit 5</div>
+  </div>
+  <span class="top-bar-tag">Semester Exam</span>
+</div>
+
+<div class="page-content">
+
+  <div class="hero">
+    <div class="section-label">Semester Exam Review Guide</div>
+    <h1 class="section-heading">AP World History Semester Exam Review Guide</h1>
+    <p class="section-sub"><strong>Units 1 to 4 and the start of Unit 5 (c. 1200 to c. 1800)</strong></p>
+  </div>
+
+  <div class="mt-go">
+    <a class="mt-btn" href="cumulative.html?midterm=1">
+      <i>Practice &middot; MCQs</i>
+      <b>Cumulative Review: Midterm MCQs</b>
+      <span>Mixed multiple-choice questions from Units 1 to 4 plus Topics 5.1 and 5.2 only. Try a full 55-question set, the length of the exam.</span>
+      <em>Start the MCQs &rarr;</em>
+    </a>
+    <a class="mt-btn" href="flashcards.html#midterm">
+      <i>Practice &middot; Flashcards</i>
+      <b>Flashcards: Midterm Set</b>
+      <span>Every term from Units 1 to 4 plus Topics 5.1 and 5.2, with spaced repetition in the Flashcard Hub.</span>
+      <em>Study the flashcards &rarr;</em>
+    </a>
+  </div>
+
+  <nav class="mt-jump" aria-label="Jump to a section">
+    <a href="#glance">Exam at a glance</a>
+    <a href="#big">Big Picture</a>
+    <a href="#u1">Unit 1</a>
+    <a href="#u2">Unit 2</a>
+    <a href="#u3">Unit 3</a>
+    <a href="#u4">Unit 4</a>
+    <a href="#u5">Unit 5</a>
+    <a href="#connect">Connections</a>
+    <a href="#skills">Skills</a>
+    <a href="#prompts">Prompts</a>
+    <a href="#plan">Study plan</a>
+  </nav>
+
+  <section class="mt-sec" id="glance">
+    <h2>Exam at a glance</h2>
+    <ul>
+      <li><strong>When:</strong> exam week runs Tuesday, December 15 to Friday, December 18. Your AP World exam is in your class block's slot below. Report before 9:00 AM on each day you have an exam.</li>
+      <li><strong>Length:</strong> 90 minutes.</li>
+      <li><strong>What it covers:</strong> Units 1, 2, 3 and 4, plus Topics 5.1 (Enlightenment) and 5.2 (Nationalism and Revolutions).</li>
+      <li><strong>Format:</strong> 55 MCQs and 2 SAQs</li>
+      <li><strong>Accommodations:</strong> if you use testing accommodations in the CLC, the request deadline is Friday, December 11 (Testing Accommodation Requests form on MoeCampus).</li>
+    </ul>
+    <div class="mt-tbl-wrap">
+      <table class="mt-tbl">
+        <thead><tr><th>Day</th><th>9:00 to 10:30 AM</th><th>10:45 AM to 12:15 PM</th></tr></thead>
+        <tbody>
+          <tr><th>Tuesday, Dec. 15</th><td>A1</td><td>A2</td></tr>
+          <tr><th>Wednesday, Dec. 16</th><td>B1</td><td>B2</td></tr>
+          <tr><th>Thursday, Dec. 17</th><td>A3</td><td>A4</td></tr>
+          <tr><th>Friday, Dec. 18</th><td>B3</td><td>none</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-sec" id="how">
+    <h2>How to use this guide</h2>
+    <ul>
+      <li>Start with the Big Picture section. If you can explain how the world changed from 1200 to 1800 in a few sentences, the details will have somewhere to go.</li>
+      <li>For each unit, try the "Can you explain it?" questions out loud with a partner before you look at your notes. Whatever you can't explain is what you study.</li>
+      <li>Use the "Talk about it" questions in your study group. There is no single right answer, but a strong answer uses specific evidence from the unit.</li>
+      <li>Finish with the skills section and one practice prompt.</li>
+    </ul>
+  </section>
+
+  <section class="mt-sec" id="course-q">
+    <h2>Our course question</h2>
+    <div class="mt-big"><p class="mt-q">To what extent can understanding past events help us thrive in a pluralistic, democratic society?</p></div>
+    <p>Keep this in mind as you review. Every unit this semester has a version of the same tension: who holds power, how they justify it, and how other people respond.</p>
+  </section>
+
+  <section class="mt-sec" id="big">
+    <h2>The Big Picture, 1200 to 1800</h2>
+    <div class="mt-tbl-wrap">
+      <table class="mt-tbl mt-big-tbl">
+        <thead><tr><th>Theme</th><th>1200 to 1450 (Units 1 and 2)</th><th>1450 to 1750 (Units 3 and 4)</th><th>1750 to 1800s (Unit 5 so far)</th></tr></thead>
+        <tbody>
+          <tr><th>Governance</th><td>Regional states build on older traditions (Song bureaucracy, Islamic sultanates, Mexica and Inca). Mongols create the largest land empire.</td><td>Gunpowder land empires (Ottoman, Safavid, Mughal, Qing) and European maritime empires expand and centralize.</td><td>Enlightenment ideas challenge absolute rule and lead to revolutions in the Atlantic world.</td></tr>
+          <tr><th>Economics</th><td>Silk Roads, Indian Ocean and trans-Saharan trade grow. Song China commercializes.</td><td>Trade goes global: Columbian Exchange, silver, joint-stock companies, mercantilism.</td><td>Ideas of free trade and natural liberty (Adam Smith) question mercantilism.</td></tr>
+          <tr><th>Society</th><td>Feudalism and serfdom in Europe, Confucian hierarchy in China, free peasant labor.</td><td>Coercive labor (encomienda, mit'a, chattel slavery) and race-based hierarchies like the casta system.</td><td>Calls for natural rights, abolition and women's rights.</td></tr>
+          <tr><th>Culture and religion</th><td>Islam, Buddhism, Hinduism, Christianity and Neo-Confucianism spread along trade routes.</td><td>Protestant Reformation, Sunni and Shi'a conflict, syncretism in the Americas.</td><td>Reason, science and natural rights spread through Enlightenment writing.</td></tr>
+          <tr><th>Technology and environment</th><td>Champa rice, compass, lateen sail, gunpowder, the bubonic plague.</td><td>Caravel, astrolabe, gunpowder weapons; disease devastates the Americas.</td><td>The Industrial Revolution begins in Britain (coming up in Unit 5).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-sec" id="u1">
+    <h2>Unit 1: The Global Tapestry (c. 1200 to c. 1450)</h2>
+    <div class="mt-big"><p><strong>Big idea:</strong> states across the world built on older traditions while finding new ways to govern, trade and believe.</p></div>
+    <h3>Know these</h3>
+    <ul>
+      <li><strong>1.1 East Asia:</strong> Song Dynasty, Confucianism, Neo-Confucianism, filial piety, imperial bureaucracy and the civil service exam, Champa rice, Grand Canal, porcelain, Theravada, Mahayana and Tibetan Buddhism, Chinese influence on Heian Japan and Korea.</li>
+      <li><strong>1.2 Dar al-Islam:</strong> fragmentation of the Abbasid Caliphate, Seljuk Empire, Mamluk Sultanate of Egypt, Delhi Sultanates, spread of Islam by merchants, missionaries and Sufis, House of Wisdom, Nasir al-Din al-Tusi, preservation of Greek philosophy.</li>
+      <li><strong>1.3 South and Southeast Asia:</strong> Bhakti movement, Sufism, Buddhist monasticism, Vijayanagara, Srivijaya, Rajput kingdoms, Khmer Empire (Angkor Wat), Majapahit, Sukhothai.</li>
+      <li><strong>1.4 Americas:</strong> Maya city-states, Mexica (tribute system, Tenochtitlan), Inca (mit'a labor, roads), Chaco, Mesa Verde, Cahokia.</li>
+      <li><strong>1.5 Africa:</strong> Great Zimbabwe, Ethiopia, Hausa kingdoms.</li>
+      <li><strong>1.6 Europe:</strong> decentralized monarchies, feudalism, manorialism, serfdom, the Catholic Church's power.</li>
+    </ul>
+    <h3>Can you explain it?</h3>
+    <ul>
+      <li>How did the Song Dynasty use Confucianism and the civil service exam to hold power?</li>
+      <li>How did Islam spread into South and Southeast Asia without a single empire conquering the region?</li>
+      <li>Compare how the Mexica and the Inca got labor and resources from the people they ruled.</li>
+      <li>Why was Europe more politically decentralized than Song China?</li>
+    </ul>
+    <div class="mt-talk">
+      <h3>Talk about it</h3>
+      <ul>
+        <li>Should government jobs go to whoever scores highest on a test? What did the Song civil service exam get right, and what did it miss?</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="mt-sec" id="u2">
+    <h2>Unit 2: Networks of Exchange (c. 1200 to c. 1450)</h2>
+    <div class="mt-big"><p><strong>Big idea:</strong> trade networks moved goods, but they also moved religions, technology, people and disease.</p></div>
+    <h3>Know these</h3>
+    <ul>
+      <li><strong>2.1 Silk Roads:</strong> luxury goods (silk, porcelain), caravanserai, paper money and flying cash, banking, trading cities like Samarkand and Kashgar.</li>
+      <li><strong>2.2 Mongols:</strong> Chinggis (Genghis) Khan, Yuan Dynasty, Il-Khanate, Golden Horde, Pax Mongolica, transfers of Greek and Islamic medicine, Arabic numerals, Uyghur script, spread of the bubonic plague.</li>
+      <li><strong>2.3 Indian Ocean:</strong> monsoon winds, lateen sail, dhow, junk, compass, astrolabe, Swahili city-states (Kilwa), Gujarat, Malacca, diasporic merchant communities, Zheng He's voyages.</li>
+      <li><strong>2.4 Trans-Saharan:</strong> camel saddle, caravans, gold and salt trade, Mali Empire, Mansa Musa, Timbuktu.</li>
+      <li><strong>2.5 Cultural consequences:</strong> Ibn Battuta, Marco Polo, Margery Kempe, spread of Buddhism, Islam and Neo-Confucianism, gunpowder and printing spread west, Swahili language.</li>
+      <li><strong>2.6 Environmental consequences:</strong> bubonic plague (Black Death), spread of Champa rice, bananas and citrus.</li>
+      <li><strong>2.7 Comparison:</strong> Silk Roads vs. Indian Ocean (what was traded, how, by whom).</li>
+    </ul>
+    <h3>Can you explain it?</h3>
+    <ul>
+      <li>What made the Pax Mongolica good for trade, and why did it also help spread the plague?</li>
+      <li>Why did Indian Ocean trade grow so much larger than Silk Road trade by 1450?</li>
+      <li>How did Mansa Musa's hajj show the wealth of Mali to the rest of Afro-Eurasia?</li>
+      <li>Explain one cultural effect and one environmental effect of trade in this period.</li>
+    </ul>
+  </section>
+
+  <section class="mt-sec" id="u3">
+    <h2>Unit 3: Land-Based Empires (c. 1450 to c. 1750)</h2>
+    <div class="mt-big"><p><strong>Big idea:</strong> large land empires used gunpowder, bureaucracy and religion to expand and to justify their rule.</p></div>
+    <h3>Know these</h3>
+    <ul>
+      <li><strong>3.1 Expansion:</strong> Ottoman, Safavid, Mughal (the "gunpowder empires"), Qing (Manchu) China, Tokugawa Japan, Russian expansion.</li>
+      <li><strong>3.2 Administration and legitimacy:</strong> bureaucracies, devshirme and janissaries, tax collection (zamindars, tax farming), monumental architecture (Taj Mahal, Süleymaniye Mosque, Versailles), divine right of kings, Louis XIV and absolutism.</li>
+      <li><strong>3.3 Belief systems:</strong> Protestant Reformation (Martin Luther), Catholic Counter-Reformation, Sunni Ottomans vs. Shi'a Safavids, Sikhism, Akbar's religious tolerance.</li>
+      <li><strong>Beyond the AP framework (our class):</strong> the Renaissance and Renaissance art.</li>
+      <li><strong>3.4 Comparison:</strong> how different empires built and kept power.</li>
+    </ul>
+    <h3>Can you explain it?</h3>
+    <ul>
+      <li>Choose two empires. How did each one legitimize its rule (religion, art and architecture, military power)?</li>
+      <li>How did the devshirme system both strengthen and threaten the Ottoman sultan?</li>
+      <li>Why did the Protestant Reformation lead to wars and new states in Europe?</li>
+      <li>Compare how the Mughals under Akbar and the Ottomans handled religious diversity.</li>
+    </ul>
+    <div class="mt-talk">
+      <h3>Talk about it</h3>
+      <ul>
+        <li>Is it ever acceptable for a ruler to use religion to justify power? Does your answer change if the ruler is tolerant, like Akbar?</li>
+        <li>Louis XIV built Versailles to show power. What do leaders today build or post to show power, and does it work?</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="mt-sec" id="u4">
+    <h2>Unit 4: Transoceanic Interconnections (c. 1450 to c. 1750)</h2>
+    <div class="mt-big"><p><strong>Big idea:</strong> European maritime empires connected the world's oceans for the first time, with enormous costs for Indigenous and African peoples.</p></div>
+    <h3>Know these</h3>
+    <ul>
+      <li><strong>4.1 Technology:</strong> caravel, carrack, fluyt, astrolabe, magnetic compass, improved maps.</li>
+      <li><strong>4.2 Exploration:</strong> Portugal (Henry the Navigator, routes around Africa), Spain (Columbus, 1492), France, the Dutch, England; Zheng He as a comparison.</li>
+      <li><strong>4.3 Columbian Exchange:</strong> smallpox and other diseases, maize, potatoes, cassava, horses, cattle, pigs, sugar, deforestation and population collapse in the Americas.</li>
+      <li><strong>4.4 Maritime empires established:</strong> Portuguese trading-post empire, joint-stock companies (Dutch VOC, British East India Company), Asante and Kongo in the slave trade, Spanish and Portuguese colonies.</li>
+      <li><strong>4.5 Maritime empires maintained:</strong> mercantilism, silver (Potosí, Manila galleons, Ming China's demand), encomienda, hacienda, mit'a in the mines, plantation slavery and chattel slavery, the Middle Passage.</li>
+      <li><strong>4.6 Challenges to state power:</strong> Pueblo Revolt (1680), the Fronde in France (1648 to 1653), Queen Nzinga of Ndongo and Matamba, Metacom's War (1675 to 1676), maroon societies (Palmares, Jamaica), Stono Rebellion (1739).</li>
+      <li><strong>4.7 Changing social hierarchies:</strong> casta system and casta paintings, peninsulares, creoles, mestizos, mulattos, limpieza de sangre (purity of blood), Manchu elites in Qing China.</li>
+      <li><strong>4.8 Continuity and change, 1450 to 1750.</strong></li>
+    </ul>
+    <h3>Can you explain it?</h3>
+    <ul>
+      <li>Why did Europeans start exploring by sea in the 1400s? Name an economic, a religious and a political cause.</li>
+      <li>How did American silver connect Spain, the Americas and China?</li>
+      <li>Compare two coercive labor systems (for example, the mit'a and chattel slavery).</li>
+      <li>From the 4.6 jigsaw: pick one internal and one external challenge to state power. What did each group want, and did it succeed?</li>
+      <li>From the casta paintings: how did Spanish colonial society tie power to ancestry and skin color?</li>
+    </ul>
+    <div class="mt-talk">
+      <h3>Talk about it</h3>
+      <ul>
+        <li>Was the Columbian Exchange more positive or negative for the world? Does it depend on whose point of view you take?</li>
+        <li>Queen Nzinga resisted Portugal but also traded enslaved people. How should we remember her?</li>
+        <li>When states grow stronger, people push back. Are revolts like the Fronde or the Pueblo Revolt a sign that a state is failing, or a normal part of how states grow?</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="mt-sec" id="u5">
+    <h2>Unit 5 so far: Revolutions (Topics 5.1 and 5.2)</h2>
+    <div class="mt-big"><p><strong>Big idea:</strong> Enlightenment ideas about reason and natural rights challenged kings and empires and helped spark revolutions across the Atlantic world.</p></div>
+    <h3>Know these</h3>
+    <ul>
+      <li><strong>5.1 Enlightenment thinkers:</strong> Thomas Hobbes (strong state for safety), John Locke (natural rights to life, liberty and property), Montesquieu (separation of powers), Rousseau (social contract, general will), Voltaire (religious tolerance, free speech), Adam Smith (natural liberty, free markets), Mary Wollstonecraft and Olympe de Gouges (women's rights).</li>
+      <li><strong>5.1 Effects:</strong> calls for abolition, women's suffrage and expanded political rights; challenges to absolute monarchy and the Church.</li>
+      <li><strong>5.2 Revolutions:</strong> American Revolution (the Stamp Act and "no taxation without representation," Thomas Paine's Common Sense, the Declaration of Independence), French Revolution (the three estates, Sieyès's What Is the Third Estate?, the Women's March on Versailles, the Declaration of the Rights of Man and of the Citizen), Haitian Revolution (Toussaint Louverture) and the 1825 indemnity France forced Haiti to pay, Latin American independence (Simón Bolívar, Jamaica Letter), rise of nationalism.</li>
+    </ul>
+    <h3>Can you explain it?</h3>
+    <ul>
+      <li>Match each thinker to his or her big idea, then name a revolution that used it.</li>
+      <li>Why was the Haitian Revolution the most radical of the Atlantic revolutions?</li>
+      <li>From our revolutions inquiry: which causes of the American and French Revolutions came from Enlightenment ideas, and which came from taxes, bread prices or privilege?</li>
+      <li>Why were other countries slow to recognize Haiti's independence?</li>
+      <li>Connect back: how did creole resentment of peninsulares (Unit 4) help cause Latin American independence?</li>
+    </ul>
+    <div class="mt-talk">
+      <h3>Talk about it</h3>
+      <ul>
+        <li>From our silent debate: should people give the government more power if it makes them safer? Which thinker are you siding with?</li>
+        <li>Should France repay Haiti for the 1825 "independence debt"? What would fair repayment look like?</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="mt-sec" id="connect">
+    <h2>Connections across units</h2>
+    <p>The exam will ask you to connect, not just remember. Practice these:</p>
+    <ul>
+      <li><strong>Causation:</strong> How did the Mongol Empire (Unit 2) set up the trade and the disease that shaped Europe and Asia after 1450?</li>
+      <li><strong>Continuity and change:</strong> Compare labor in the Inca mit'a (Unit 1) with the Spanish mit'a (Unit 4). What stayed the same, and what changed?</li>
+      <li><strong>Comparison:</strong> Compare Zheng He's voyages (Unit 2) with Portuguese exploration (Unit 4). Why did one lead to an empire and the other stop?</li>
+      <li><strong>Causation:</strong> How did ideas of natural rights (Unit 5) challenge divine right and absolutism (Unit 3)?</li>
+      <li><strong>Continuity and change:</strong> How did religion's role in justifying power change from 1200 to 1800?</li>
+    </ul>
+  </section>
+
+  <section class="mt-sec" id="skills">
+    <h2>Skills check</h2>
+    <h3>Sourcing a document</h3>
+    <p>For any source, be ready to explain how one of these shapes what the source says, not just what it is:</p>
+    <ul>
+      <li><strong>Historical Situation:</strong> what was happening at the time that helps explain it?</li>
+      <li><strong>Intended Audience:</strong> who was it made for?</li>
+      <li><strong>Purpose:</strong> why was it made?</li>
+      <li><strong>Point of View:</strong> who made it, and what about them affects the message?</li>
+    </ul>
+    <h3>Reasoning skills</h3>
+    <ul>
+      <li><strong>Causation:</strong> explain why something happened and what it led to, using specific evidence.</li>
+      <li><strong>Comparison:</strong> give a similarity or difference and explain why it exists.</li>
+      <li><strong>Continuity and change over time:</strong> say what changed, what stayed the same, and why.</li>
+    </ul>
+    <h3>Writing</h3>
+    <ul>
+      <li>A thesis makes a claim that can be argued and gives a line of reasoning.</li>
+      <li>Evidence should be specific: a name, a place, a date or a policy, not "people" or "things."</li>
+      <li>Explain how each piece of evidence supports your claim.</li>
+    </ul>
+  </section>
+
+  <section class="mt-sec" id="prompts">
+    <h2>Practice prompts</h2>
+    <p>Pick at least one. Outline a thesis and two pieces of evidence in five minutes, the way you would on the exam.</p>
+    <ul>
+      <li>Explain how trade networks changed societies in Afro-Eurasia from c. 1200 to c. 1450.</li>
+      <li>Compare the methods two land-based empires used to legitimize their rule from 1450 to 1750.</li>
+      <li>Explain the effects of the Columbian Exchange on the Americas and on Afro-Eurasia from 1450 to 1750.</li>
+      <li>Explain how the development of state power led to resistance from 1450 to 1750.</li>
+      <li>Explain how social hierarchies in the Americas changed after Spanish and Portuguese colonization.</li>
+      <li>Evaluate the extent to which Enlightenment ideals led to the Atlantic Revolutions. (This is our inquiry question from the revolutions lesson.)</li>
+    </ul>
+  </section>
+
+  <section class="mt-sec" id="plan">
+    <h2>A study plan for the last week of classes</h2>
+    <ul>
+      <li><strong>Monday, Dec. 7 to Thursday, Dec. 10:</strong> one or two units per day. Do the "Can you explain it?" questions out loud, then fill gaps from your graphic organizers and notes.</li>
+      <li><strong>Friday, Dec. 11 and the weekend:</strong> the Connections and Skills sections, plus one practice prompt. Bring your questions to class.</li>
+      <li><strong>The night before:</strong> read the Big Picture table, sleep, and pack a snack for the break between exams.</li>
+    </ul>
+  </section>
+
+</div>
+</div>
+
+<button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top"><span aria-hidden="true">&#8593;</span><span class="bt-label">Top</span></button>
+
+<script>
+(function(){
+  var btt = document.getElementById('back-to-top');
+  window.addEventListener('scroll', function(){ btt.classList.toggle('show', window.scrollY > 480); }, {passive:true});
+  btt.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+})();
+</script>
+<script src="spaced.js"></script>
+</body>
+</html>

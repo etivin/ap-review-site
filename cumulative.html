@@ -157,6 +157,7 @@ body{background:var(--cream);color:var(--ink);font-family:Lato,system-ui,sans-se
       <option value="15" selected>15</option>
       <option value="20">20</option>
       <option value="30">30</option>
+      <option value="55" id="cum-55" hidden>55 (full exam length)</option>
     </select>
   </div>
 
@@ -166,6 +167,24 @@ body{background:var(--cream);color:var(--ink);font-family:Lato,system-ui,sans-se
   </div>
 
   <div id="mcq-root"></div>
+<script>
+/* Midterm mode: cumulative.html?midterm=1 (from midterm.html). Units 1 to 4 plus Topics 5.1 and 5.2 only. */
+(function () {
+  window.CUM_MIDTERM = /[?&]midterm=1/.test(location.search);
+  if (!window.CUM_MIDTERM) return;
+  function set(sel, html) { var el = document.querySelector(sel); if (el) el.innerHTML = html; }
+  document.title = 'Midterm Review MCQs: AP World History: Modern';
+  set('.top-bar-title', 'Midterm Review MCQs');
+  set('.top-bar-sub', 'Units 1 to 4 plus Topics 5.1 and 5.2');
+  set('.top-bar-tag', 'Semester Exam');
+  set('.page-content > .section-label', 'Semester Exam Review');
+  set('.section-heading', 'Mixed Questions for the Midterm');
+  set('.page-content > .section-sub', 'Only what the semester exam covers: Units 1, 2, 3 and 4, plus Topics 5.1 (Enlightenment) and 5.2 (Nationalism and Revolutions). The exam has 55 multiple-choice questions, so try a full 55-question set at least once. <a href="midterm.html">Back to the Midterm Review page</a>');
+  set('.cum-units-lbl', 'Units in the midterm mix');
+  var o = document.getElementById('cum-55'); if (o) o.hidden = false;
+  var fc = document.querySelector('.cum-fc'); if (fc) fc.href = 'flashcards.html#midterm';
+})();
+</script>
 </div>
 </div>
 <script src="spaced.js"></script>
@@ -176,7 +195,7 @@ body{background:var(--cream);color:var(--ink);font-family:Lato,system-ui,sans-se
 <script src="stim-text.js?v=20261107c"></script>
 <script src="sbmcq.js?v=20261109a"></script>
 <script src="walkthrough-data.js?v=20261123a"></script>
-<script src="cumulative.js?v=20261112"></script>
-<script>CUMULATIVE.start({rootId:'mcq-root', sizeSelId:'cum-size', stalenessId:'cum-stale', unitsId:'cum-units', allBtnId:'cum-all', noneBtnId:'cum-none'});</script>
+<script src="cumulative.js?v=20261208"></script>
+<script>CUMULATIVE.start({midterm:window.CUM_MIDTERM, rootId:'mcq-root', sizeSelId:'cum-size', stalenessId:'cum-stale', unitsId:'cum-units', allBtnId:'cum-all', noneBtnId:'cum-none'});</script>
 </body>
 </html>

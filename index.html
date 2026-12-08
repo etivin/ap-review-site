@@ -454,6 +454,13 @@ html[data-theme="dark"] .wm-dev-btn.active{background:var(--lime);color:var(--na
 
 /* ── HERO SEARCH (centered, above the news) ── */
 .hero-search{max-width:820px;margin:0 auto 30px;text-align:center;position:relative;z-index:20}
+.mt-banner{max-width:820px;margin:0 auto 30px;display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;background:var(--navy);color:#fff;text-decoration:none;padding:16px 20px;border:2px solid var(--navy);box-shadow:6px 6px 0 var(--coral);transition:transform .12s,box-shadow .12s}
+.mt-banner:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--coral)}
+.mt-b-tag{font-size:.6rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;background:var(--coral);color:#fff;padding:5px 9px;white-space:nowrap}
+.mt-b-txt{flex:1;min-width:220px}
+.mt-b-txt b{display:block;font-size:1.25rem;font-weight:900;letter-spacing:-.02em;color:var(--lime)}
+.mt-b-txt span{display:block;font-size:.86rem;opacity:.85;line-height:1.45}
+.mt-banner em{font-style:normal;font-weight:900;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;background:var(--lime);color:var(--navy);padding:9px 14px;white-space:nowrap}
 .hs-lbl{display:block;font:900 1.6rem/1.1 'Lato',sans-serif;letter-spacing:-.05em;margin:0 0 16px}
 .hs-box{position:relative;display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--navy);box-shadow:6px 6px 0 var(--lime);padding:0 18px;cursor:text;transition:transform .12s,box-shadow .12s}
 .hs-box:hover,.hs-box:focus-within{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--lime)}
@@ -568,6 +575,14 @@ html[data-theme="dark"] .about-sum img,html[data-theme="dark"] #about > .about-q
     </div>
     <div class="hs-chips"><span>Try</span><button type="button" data-q="DBQ">DBQ</button><button type="button" data-q="HIPP">HIPP</button><button type="button" data-q="Columbian Exchange">Columbian Exchange</button><button type="button" data-q="flashcards">Flashcards</button><button type="button" data-q="Unit 5">Unit 5</button></div>
   </section>
+
+  <!-- MIDTERM REVIEW banner: links midterm.html; hides itself after the last exam day (Dec. 18, 2026, Eastern) -->
+  <a class="mt-banner" id="mt-banner" href="midterm.html">
+    <span class="mt-b-tag">Semester Exam &middot; Dec. 15 to 18</span>
+    <span class="mt-b-txt"><b>Midterm Review</b><span>The review guide for Units 1 to 4 plus 5.1 and 5.2, with midterm MCQs and flashcards</span></span>
+    <em>Open &rarr;</em>
+  </a>
+  <script>(function(){try{var d=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});if(d>'2026-12-18'){var b=document.getElementById('mt-banner');if(b)b.style.display='none';}}catch(e){}})();</script>
 
   <!-- DAILY TIVIN (daily-tivin.js + daily-tivin-data.js build this) -->
   <section id="daily-tivin" aria-label="Daily Tivin"></section>

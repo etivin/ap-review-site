@@ -16,10 +16,19 @@
   var MAX_DAYS = 45;       // cap so one ancient unit doesn't crowd out everything
   var SET_SIZE = 15;
 
+  // Midterm mode (cumulative.html?midterm=1, linked from midterm.html): only the units and topics
+  // the semester exam covers. A unit listed in MIDTERM.topics is limited to those topics. The
+  // student's own unit pick (cumUnitsPick) is not read or saved in this mode.
+  var MIDTERM = { units: ['1', '2', '3', '4', '5'], topics: { '5': ['5.1', '5.2'] } };
+  var midterm = false;
   function units() { return (window.APWH_MCQ && window.APWH_MCQ.units) || {}; }
   function liveIdx(arr) { var out = []; (arr || []).forEach(function (q, i) { if (q && !q.hidden) out.push(i); }); return out; }
-  function countQ(u) { var n = 0; for (var k in u.questions) n += liveIdx(u.questions[k]).length; return n; }
-  function allUnitIds() { var U = units(); return Object.keys(U).filter(function (id) { return countQ(U[id]) > 0; }); }
+  function topicOK(id, t) { var lim = midterm && MIDTERM.topics[id]; return !lim || lim.indexOf(t) > -1; }
+  function countQ(u, id) { var n = 0; for (var k in u.questions) if (topicOK(id, k)) n += liveIdx(u.questions[k]).length; return n; }
+  function allUnitIds() {
+    var U = units();
+    return Object.keys(U).filter(function (id) { return (!midterm || MIDTERM.units.indexOf(id) > -1) && countQ(U[id], id) > 0; });
+  }
 
   function unitWeight(id, seen, now) {
     var t = seen[id];
@@ -50,14 +59,14 @@
 
     // Cap the requested size at the number of distinct questions available.
     var totalAvail = 0;
-    ids.forEach(function (id) { totalAvail += countQ(U[id]); });
+    ids.forEach(function (id) { totalAvail += countQ(U[id], id); });
     n = Math.min(n, totalAvail);
 
     var chosen = [], used = {}, guard = 0, cap = n * 60 + 50;
     while (chosen.length < n && guard < cap) {
       guard++;
       var u = weightedPickUnit(ids, weights);
-      var topics = U[u].topics.filter(function (t) { return liveIdx(U[u].questions[t.id]).length; });
+      var topics = U[u].topics.filter(function (t) { return topicOK(u, t.id) && liveIdx(U[u].questions[t.id]).length; });
       if (!topics.length) continue;
       var t = topics[Math.floor(Math.random() * topics.length)].id;
       var arr = liveIdx(U[u].questions[t]);
@@ -107,6 +116,7 @@
     return set.length ? set : all.slice();
   }
   function loadSelected() {
+    if (midterm) return allUnitIds();
     var s = window.APWH.store.load();
     var saved = s.cumUnitsPick;
     var all = allUnitIds();
@@ -115,6 +125,7 @@
     return set.length ? set : defaultSelected(all);
   }
   function saveSelected(ids) {
+    if (midterm) return;
     var s = window.APWH.store.load();
     s.cumUnitsPick = ids.slice();
     window.APWH.store.save(s);
@@ -129,6 +140,7 @@
       var unitsEl = document.getElementById(opts.unitsId);
       var allBtn = opts.allBtnId ? document.getElementById(opts.allBtnId) : null;
       var noneBtn = opts.noneBtnId ? document.getElementById(opts.noneBtnId) : null;
+      midterm = !!opts.midterm;
 
       var selected = loadSelected();
       var all = allUnitIds();
@@ -143,7 +155,7 @@
         unitsEl.innerHTML = all.map(function (id) {
           var on = selected.indexOf(id) > -1;
           return '<button type="button" class="cum-unit' + (on ? ' on' : '') + '" data-unit="' + id + '" aria-pressed="' + on + '">' +
-                 '<span class="cum-unit-n">U' + id + '</span> ' + U[id].title + '</button>';
+                 '<span class="cum-unit-n">U' + id + '</span> ' + U[id].title + (midterm && MIDTERM.topics[id] ? ' (' + MIDTERM.topics[id].join(', ') + ' only)' : '') + '</button>';
         }).join('');
       }
 
@@ -169,7 +181,7 @@
           regenerate: function () { var p = gen(); renderStaleness(staleEl, selectedIds()); return p; },
           defaultMode: 'test',
           calibration: true,
-          title: 'Cumulative Review',
+          title: midterm ? 'Midterm Review' : 'Cumulative Review',
           newSetLabel: 'New mixed set'
         });
       }

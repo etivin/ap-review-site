@@ -244,3 +244,27 @@ html[data-theme="dark"][data-mc="on"] .top-bar-tag{color:#8aa9ff!important}
 :root[data-theme="dark"] .tyopt.on{background:#232a3d}
 :root[data-theme="dark"] .note-wrap textarea{background:#1b1f2a;color:#e7ebf5;border-color:#454e62}
 :root[data-theme="dark"] .rvlist li{background:rgba(255,255,255,.05)}
+
+/* ── Text that disappeared in dark mode (checked 2026-12-08) ─────
+   Small labels sit on bright gold, green or red fills, so they take
+   dark text; dark green and dark red headings and the Flashcard Hub
+   "Study" buttons get light versions. */
+:root[data-theme="dark"] .hc-badge,
+:root[data-theme="dark"] .pill,
+:root[data-theme="dark"] .essay-tag,
+:root[data-theme="dark"] .pchip.tot,
+:root[data-theme="dark"] .rpt>summary .pts,
+:root[data-theme="dark"] .rubric .pts,
+:root[data-theme="dark"] .drill-pick-btn.active{color:#101820!important}
+:root[data-theme="dark"] strong[style*="var(--ink)"]{color:#e7ebf5!important}
+:root[data-theme="dark"] .gp-btn-gold{color:#16244d!important}
+:root[data-theme="dark"] .dd .col.win h5{color:#6cc08a}
+:root[data-theme="dark"] .dd .col.lose h5{color:#ff8f8f}
+:root[data-theme="dark"] .cx-mini{color:#9fd3b0}
+:root[data-theme="dark"] b[style*="var(--green)"]{color:#6cc08a!important}
+:root[data-theme="dark"] .deck-row .btn:not(.ghost),
+:root[data-theme="dark"] .ufc-root .btn:not(.ghost){background:#e7ebf5;border-color:#e7ebf5;color:#14181f}
+:root[data-theme="dark"] .btn.ghost{color:#e7ebf5;border-color:#5a6478}
+:root[data-theme="dark"] .mt-q{color:#e7ebf5!important}
+/* The unit timeline sits on dark brown in every unit, so its small label is gold in both modes. */
+.tl-section .tl-label{color:#e3c46a}

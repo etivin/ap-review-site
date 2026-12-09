@@ -6,6 +6,23 @@ dashboard. When you change one here, paste it into the dashboard too.
 - `night-lock-worker.js`: closes the site from 11:00 PM to 5:00 AM Eastern (see CLAUDE.md §2).
 - `class-stats-worker.js`: class-wide MCQ totals with no accounts (steps below).
 
+## Changing the teacher code
+
+The code lives only in Cloudflare, as the secret `TEACHER_CODE` in **two** Workers. Nothing
+about it (not even a hash) is in this repo. One code works everywhere: the night lock page,
+both "Teacher unlock" buttons (games, in-page night lock) and `class-stats.html`.
+
+1. Workers & Pages > `class-stats` > Settings > Variables and Secrets > `TEACHER_CODE` > Edit,
+   type the new code, Deploy.
+2. Same for Workers & Pages > `night-lock`.
+3. claude.ai/code > Environments > `ap-review-site` > the network secret that adds the
+   `X-Teacher-Code` header: put in the new code, or the Sunday class report stops working.
+4. On `class-stats.html`, click Forget code and type the new one.
+
+Use at least 6 characters (letters and numbers is better than digits only). Wrong codes are
+limited to 20 an hour per network (`FAIL_MAX` in `class-stats-worker.js`); the whole school
+shares one network, so a burst of student guesses can lock you out at school for up to an hour.
+
 ## Class stats: one-time setup (about 10 minutes)
 
 Done on 2026-11-09 (database `class-stats`, Worker `class-stats`, route, `TEACHER_CODE`).

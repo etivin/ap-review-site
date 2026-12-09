@@ -14,7 +14,9 @@
    never shifts. Removing one only hides it. An optional walkthrough (data.w: the
    plain-English Work it steps, same fields as walkthrough-data.js) goes into WALKTHROUGH.
 
-   Routes (teacher routes need header X-Teacher-Code = TEACHER_CODE)
+   Routes (teacher routes need header X-Teacher-Code = TEACHER_CODE; 20 wrong codes an hour
+   from one network locks that network out of every code check for the hour)
+     POST /api/class-stats/unlock         {code} checks the teacher code for the Teacher unlock buttons
      POST /api/class-stats/answer         save one answer, reply with that question's totals
      GET  /api/class-stats/q?id=u4_4.1_0  totals for one question
      GET  /api/class-stats/report         every question's totals (teacher); ?days=7 counts only the last 7 days
@@ -107,8 +109,34 @@ function same(a, b) {
   return d === 0 && x.length > 0;
 }
 
-function teacher(req, env) {
-  return same(req.headers.get("X-Teacher-Code"), env.TEACHER_CODE);
+
+/* Wrong-code limit: each network (CF-Connecting-IP) gets FAIL_MAX wrong codes per
+   FAIL_WINDOW on any teacher route or /unlock, then every try is refused until the window
+   passes. The code is never in the site's files, so this is the only place to guess it. */
+const FAIL_MAX = 20;   // the whole school may share one IP, so not too low
+const FAIL_WINDOW = 60 * 60 * 1000;
+function ipOf(req) { return req.headers.get("CF-Connecting-IP") || "?"; }
+async function failTable(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS code_fails (ip TEXT NOT NULL, ts INTEGER NOT NULL)").run();
+}
+async function tooMany(req, env) {
+  await failTable(env);
+  const r = await env.DB.prepare("SELECT COUNT(*) AS c FROM code_fails WHERE ip = ? AND ts > ?")
+    .bind(ipOf(req), Date.now() - FAIL_WINDOW).first();
+  return !!r && r.c >= FAIL_MAX;
+}
+async function noteFail(req, env) {
+  const now = Date.now();
+  await env.DB.prepare("INSERT INTO code_fails (ip, ts) VALUES (?, ?)").bind(ipOf(req), now).run();
+  await env.DB.prepare("DELETE FROM code_fails WHERE ts < ?").bind(now - FAIL_WINDOW).run();
+}
+// Checks a code (header or body) against TEACHER_CODE with the wrong-code limit.
+// Returns null when right, or the error Response to send.
+async function codeCheck(req, env, code) {
+  if (await tooMany(req, env)) return json(req, { error: "too many tries" }, 429);
+  if (same(code, env.TEACHER_CODE)) return null;
+  await noteFail(req, env);
+  return json(req, { error: "wrong code" }, 403);
 }
 
 function str(v, max) {
@@ -417,6 +445,14 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
 
     try {
+      // Teacher unlock buttons (games-lock.js, bedtime.js): {code} -> {ok:true}, or 403 / 429.
+      if (path === "/api/class-stats/unlock" && req.method === "POST") {
+        const b = await req.json().catch(() => null);
+        const code = b && typeof b.code === "string" ? b.code.trim().slice(0, 100) : "";
+        const bad = await codeCheck(req, env, code);
+        return bad || json(req, { ok: true });
+      }
+
       if (path === "/api/class-stats/answer" && req.method === "POST") {
         const b = await req.json().catch(() => null);
         if (!b || !QID.test(b.id || "") || !WHO.test(b.who || "") ||
@@ -506,7 +542,8 @@ export default {
       if (path.indexOf("/api/class-stats/custom/") === 0 || path.indexOf("/api/class-stats/board/") === 0 ||
           path.indexOf("/api/class-stats/edits/") === 0 || path.indexOf("/api/class-stats/polls/") === 0 ||
           path.indexOf("/api/class-stats/cards/") === 0 || path === "/api/class-stats/report") {
-        if (!teacher(req, env)) return json(req, { error: "wrong code" }, 403);
+        const bad = await codeCheck(req, env, req.headers.get("X-Teacher-Code"));
+        if (bad) return bad;
       }
 
       if (path === "/api/class-stats/polls/list" && req.method === "GET") {

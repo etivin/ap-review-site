@@ -7,8 +7,8 @@
    11:00 PM–5:00 AM Night lock: a full page of sleep statistics covers the
                     site and cannot be dismissed. The page underneath is
                     inert and keys are swallowed. A visible "Teacher unlock"
-                    box takes Eli's code (stored only as a SHA-256 hash, same
-                    code as games-lock.js) and unlocks this browser for the
+                    box takes Eli's code (checked by the class-stats Worker,
+                    same code as games-lock.js) and unlocks this browser for the
                     rest of tonight (localStorage bedtimeUnlock = night id).
 
    A page left open re-checks the clock every 30 seconds, so it locks at
@@ -22,7 +22,6 @@
   var LOCK_MIN    = 23 * 60;        // 11:00 PM
   var END_MIN     = 5  * 60;        // 5:00 AM (window wraps past midnight)
   var WAKE_MIN    = 6 * 60 + 30;    // assumed school-day wake-up for the sleep math
-  var HASH = 'f0edbe28ac723c57055d27fb30cbe4f12d934dce606f6348ad8d17fa77d03822';
   var UKEY = 'bedtimeUnlock';
 
   if (window.self !== window.top) return; // never inside embedded frames
@@ -67,13 +66,17 @@
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function unlockedTonight() { return get(UKEY) === nightId(); }
 
-  function sha256(s) {
-    if (!window.crypto || !crypto.subtle) return Promise.resolve("");
-    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)).then(function (buf) {
-      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
-        return ("0" + b.toString(16)).slice(-2);
-      }).join("");
-    });
+  // The code is checked by the class-stats Worker (POST /api/class-stats/unlock), never in the page.
+  // Resolves "ok", "wrong", "many" (too many wrong tries) or "off" (no server reachable).
+  function checkCode(code) {
+    var h = location.hostname, url = window.CLASS_STATS_URL ||
+      (/(^|\.)tivinteaches\.com$/.test(h) ? "/api/class-stats" :
+       /ap-review-site\.(pages\.dev|elitivin\.workers\.dev)$/.test(h) ? "https://tivinteaches.com/api/class-stats" : null);
+    if (!url || !window.fetch) return Promise.resolve("off");
+    return fetch(url + "/unlock", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code }) })
+      .then(function (r) { return r.ok ? "ok" : r.status === 403 ? "wrong" : r.status === 429 ? "many" : "off"; },
+            function () { return "off"; });
   }
 
   function easternClockLabel() {
@@ -298,12 +301,15 @@
     var input = document.getElementById("bl-code");
     var msg = document.getElementById("bl-msg");
     if (!input) return;
-    sha256(input.value.trim()).then(function (h) {
-      if (h === HASH) {
+    msg.textContent = "Checking...";
+    checkCode(input.value.trim()).then(function (r) {
+      if (r === "ok") {
         set(UKEY, nightId());
         hideLock();
+      } else if (r === "off") {
+        msg.textContent = "Could not reach the server. Try again on tivinteaches.com.";
       } else {
-        msg.textContent = "That code is not right.";
+        msg.textContent = r === "many" ? "Too many wrong tries. Wait an hour." : "That code is not right.";
         input.value = "";
         var f = input.parentNode;
         f.classList.remove("bl-shake"); void f.offsetWidth; f.classList.add("bl-shake");

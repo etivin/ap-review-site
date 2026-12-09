@@ -21,7 +21,8 @@
      covers the page and swallows keystrokes, with a link back to the unit's
      MCQ Practice tab.
    The panel has a visible "Teacher unlock" button: the code is checked
-   against a SHA-256 hash and unlocks games for every unit on that browser
+   by the class-stats Worker (TEACHER_CODE, a Cloudflare secret; nothing about
+   the code is in this file) and unlocks games for every unit on that browser
    (localStorage gamesLock_teacher). When a student earns the games, the
    lock plays an opening animation once per unit (gamesLock_seen_uN).
 
@@ -29,11 +30,10 @@
    on game pages at the end of <body>. */
 (function () {
   'use strict';
-  var HASH = 'f0edbe28ac723c57055d27fb30cbe4f12d934dce606f6348ad8d17fa77d03822';
   var TKEY = 'gamesLock_teacher';
   // Teacher unlocks are saved with this number. To relock every browser that was ever
   // teacher-unlocked (yours too: type the code again), raise it and bump the ?v= tags.
-  var TGEN = '2';
+  var TGEN = '3';
   var FRESH_DAYS = 7;    // a right answer counts toward the unlock for this many days after it was given
   var MCQ_NEEDED = 15;   // questions to get right: a number (15) or a share of the unit's bank ('25%')
   var PLAY_MIN = 60;     // minutes the games stay open after each unlock (clock time)
@@ -84,11 +84,17 @@
   function finished(unit) { var p = progress(unit); return p.open || p.ready; }
   function teacher() { return get(TKEY) === TGEN; }
 
-  function sha256(s) {
-    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.reject();
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (buf) {
-      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-    });
+  // The code is checked by the class-stats Worker (POST /api/class-stats/unlock), never in the page.
+  // Resolves 'ok', 'wrong', 'many' (too many wrong tries) or 'off' (no server reachable).
+  function checkCode(code) {
+    var h = location.hostname, url = window.CLASS_STATS_URL ||
+      (/(^|\.)tivinteaches\.com$/.test(h) ? '/api/class-stats' :
+       /ap-review-site\.(pages\.dev|elitivin\.workers\.dev)$/.test(h) ? 'https://tivinteaches.com/api/class-stats' : null);
+    if (!url || !window.fetch) return Promise.resolve('off');
+    return fetch(url + '/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code }) })
+      .then(function (r) { return r.ok ? 'ok' : r.status === 403 ? 'wrong' : r.status === 429 ? 'many' : 'off'; },
+            function () { return 'off'; });
   }
 
   function injectCSS() {
@@ -192,10 +198,13 @@
     panel.querySelector('.glk-svg').addEventListener('click', shake);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      sha256(input.value.trim()).then(function (h) {
-        if (h === HASH) { set(TKEY, TGEN); msg.textContent = ''; onOpen(true); }
-        else { msg.textContent = 'That code is not right.'; input.value = ''; shake(); }
-      }, function () { msg.textContent = 'Unlock needs the https site.'; });
+      msg.textContent = 'Checking...';
+      checkCode(input.value.trim()).then(function (r) {
+        if (r === 'ok') { set(TKEY, TGEN); msg.textContent = ''; onOpen(true); }
+        else if (r === 'wrong') { msg.textContent = 'That code is not right.'; input.value = ''; shake(); }
+        else if (r === 'many') { msg.textContent = 'Too many wrong tries. Wait an hour.'; input.value = ''; shake(); }
+        else msg.textContent = 'Could not reach the server. Try again on tivinteaches.com.';
+      });
     });
     return panel;
   }

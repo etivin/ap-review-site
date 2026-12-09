@@ -162,14 +162,23 @@
       + S + ' .nav-item.active{background:rgba(233,191,76,.16)!important}'
       + S + ' #mc-bar nav a.here,' + S + ' #mc-bar .dd.has-here .dd-t{color:#14402c!important}'
       /* snowmen */
-      + '.xm-snowman{position:absolute;width:36px;height:46px;pointer-events:none;z-index:3;'
+      + '.xm-snowman{position:absolute;width:36px;height:46px;cursor:pointer;z-index:3;'
       + 'filter:drop-shadow(0 1px 1px rgba(0,0,0,.18));transform-origin:50% 100%;animation:xmBob 4.5s ease-in-out infinite}'
       + '.xm-snowman.xm-out{top:-38px}'
       + '.xm-snowman.xm-in{top:4px;width:28px;height:36px;opacity:.95}'
       + '.xm-snowman.xm-r{right:12px}.xm-snowman.xm-l{left:12px;animation-delay:-2.2s}'
       + '.xm-snowman svg{display:block;width:100%;height:100%}'
       + '@keyframes xmBob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}'
-      + '@media (prefers-reduced-motion: reduce){.xm-snowman{animation:none}}'
+      /* click a snowman: he melts into a puddle, and a new one pops up on another box */
+      + '.xm-snowman.xm-pop{animation:xmPop .55s cubic-bezier(.3,1.5,.5,1),xmBob 4.5s ease-in-out .55s infinite}'
+      + '@keyframes xmPop{0%{transform:scale(0)}100%{transform:scale(1)}}'
+      + '.xm-snowman.xm-melt{animation:none;cursor:default;pointer-events:none}'
+      + '.xm-snowman.xm-melt svg{transform-origin:50% 100%;animation:xmMelt 1.1s ease-in forwards}'
+      + '@keyframes xmMelt{0%{transform:none;opacity:1}35%{transform:scale(1.08,.8)}100%{transform:scale(1.5,.06);opacity:.2}}'
+      + '.xm-puddle{position:absolute;left:50%;bottom:6px;width:34px;height:7px;margin-left:-17px;border-radius:50%;'
+      + 'background:radial-gradient(#e9f3f8,#b7d3e2);opacity:0;animation:xmPuddle 1.9s ease-out forwards}'
+      + '@keyframes xmPuddle{0%{opacity:0;transform:scale(.3)}40%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}'
+      + '@media (prefers-reduced-motion: reduce){.xm-snowman,.xm-snowman.xm-pop,.xm-snowman.xm-melt svg,.xm-puddle{animation:none}}'
       /* snow piles on top of some boxes */
       + '.xm-pile{position:absolute;top:-10px;width:56px;height:13px;pointer-events:none;z-index:3}'
       + '.xm-pile.xm-pr{right:22%}.xm-pile.xm-pl{left:14%}'
@@ -224,13 +233,49 @@
       var s = document.createElement('span');
       s.setAttribute('aria-hidden', 'true');
       if (kind === 'man') {
-        s.className = 'xm-snowman ' + (clips ? 'xm-in' : 'xm-out') + ' ' + (men++ % 2 ? 'xm-l' : 'xm-r');
-        s.innerHTML = SNOWMAN;
-      } else {
-        s.className = 'xm-pile ' + (n % 2 ? 'xm-pl' : 'xm-pr');
-        s.innerHTML = PILE;
+        men++;
+        addSnowman(box, false);
+        return;
       }
+      s.className = 'xm-pile ' + (n % 2 ? 'xm-pl' : 'xm-pr');
+      s.innerHTML = PILE;
       box.appendChild(s);
+    }
+    var side = 0;
+    function addSnowman(box, pop) {
+      var cs = getComputedStyle(box);
+      var clips = cs.overflow !== 'visible' || cs.overflowX !== 'visible' || cs.overflowY !== 'visible';
+      if (cs.position === 'static') box.style.position = 'relative';
+      var s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      s.title = 'Click to melt me';
+      s.className = 'xm-snowman ' + (clips ? 'xm-in' : 'xm-out') + ' ' + (side++ % 2 ? 'xm-l' : 'xm-r') + (pop ? ' xm-pop' : '');
+      s.innerHTML = SNOWMAN;
+      s.addEventListener('click', melt);
+      box.__xmMan = s;
+      box.appendChild(s);
+    }
+    function showing(el) {
+      var r = el.getBoundingClientRect();
+      return r.width >= 170 && r.height >= 60 && !el.closest('#se-shell, .mx-full, [inert]');
+    }
+    function melt(e) {
+      e.preventDefault(); e.stopPropagation(); // a snowman on a link or a button melts instead of opening it
+      var s = e.currentTarget, from = s.parentElement;
+      if (s.classList.contains('xm-melt')) return;
+      s.classList.add('xm-melt');
+      var p = document.createElement('span');
+      p.className = 'xm-puddle';
+      s.appendChild(p);
+      // the new one goes on a box without a snowman, one on screen if there is any
+      var all = [].filter.call(document.querySelectorAll(BOXES), function (b) { return b !== from && !b.__xmMan && showing(b); });
+      var seen = all.filter(function (b) { var r = b.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight - 40; });
+      var pool = seen.length ? seen : all, to = pool.length ? pool[Math.floor(Math.random() * pool.length)] : from;
+      setTimeout(function () {
+        if (from.__xmMan === s) from.__xmMan = null;
+        s.remove();
+        addSnowman(to, true);
+      }, 1200);
     }
     var timer = 0;
     function scan() {
@@ -306,7 +351,8 @@
     }
     footScene();
 
-    /* snowfall */
+    /* snowfall: click a flake you can see and it melts into a drop, then a
+       new flake grows somewhere else on the screen */
     try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
     if (document.getElementById('xm-snow')) return;
     var cv = document.createElement('canvas');
@@ -317,25 +363,30 @@
     var c = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), Wd = 0, Hd = 0;
     function size() { Wd = innerWidth; Hd = innerHeight; cv.width = Wd * dpr; cv.height = Hd * dpr; }
     size(); addEventListener('resize', size);
-    var N = Math.max(36, Math.min(90, Math.round(innerWidth / 18))), flakes = [];
+    var N = Math.max(34, Math.min(80, Math.round(innerWidth / 20))), flakes = [];
     function make(top) {
-      var big = Math.random() < 0.22;
-      return { x: Math.random() * Wd, y: top ? -12 - Math.random() * 40 : Math.random() * Hd,
-        r: big ? 4.5 + Math.random() * 3.5 : 1 + Math.random() * 2.2, big: big,
+      var big = Math.random() < 0.28;
+      return { x: Math.random() * Wd, y: top ? -16 - Math.random() * 40 : Math.random() * Hd,
+        r: big ? 7 + Math.random() * 5 : 1.8 + Math.random() * 2.6, big: big,
         vy: 0.35 + Math.random() * 0.7, sway: 0.4 + Math.random(), ph: Math.random() * 6.28,
-        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.015 };
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.015, dx: 0, born: 1, melt: 0 };
     }
     for (var i = 0; i < N; i++) flakes.push(make(false));
-    function star(f) { // six-armed snowflake
-      c.save(); c.translate(f.x + Math.sin(f.ph) * 18 * f.sway, f.y); c.rotate(f.rot);
+    function star(x, y, f, r) { // six-armed snowflake
+      c.save(); c.translate(x, y); c.rotate(f.rot);
       c.beginPath();
       for (var a = 0; a < 6; a++) {
         c.rotate(Math.PI / 3);
-        c.moveTo(0, 0); c.lineTo(0, -f.r);
-        c.moveTo(0, -f.r * 0.55); c.lineTo(f.r * 0.3, -f.r * 0.8);
-        c.moveTo(0, -f.r * 0.55); c.lineTo(-f.r * 0.3, -f.r * 0.8);
+        c.moveTo(0, 0); c.lineTo(0, -r);
+        c.moveTo(0, -r * 0.55); c.lineTo(r * 0.3, -r * 0.8);
+        c.moveTo(0, -r * 0.55); c.lineTo(-r * 0.3, -r * 0.8);
       }
       c.stroke(); c.restore();
+    }
+    function drop(x, y, s) { // a little water drop
+      c.beginPath(); c.moveTo(x, y - 3.2 * s);
+      c.quadraticCurveTo(x + 2.3 * s, y, x, y + 1.6 * s);
+      c.quadraticCurveTo(x - 2.3 * s, y, x, y - 3.2 * s); c.fill();
     }
     var raf = 0, last = 0;
     function frame(t) {
@@ -344,21 +395,65 @@
       var dt = last ? Math.min(3, (t - last) / 33) : 1; last = t;
       var dark = root.getAttribute('data-theme') === 'dark';
       var col = dark ? '#ffffff' : '#9fb8c8'; // pale blue-gray shows on snowy paper
+      var alpha = dark ? 0.6 : 0.8;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.clearRect(0, 0, Wd, Hd);
-      c.globalAlpha = dark ? 0.55 : 0.75;
-      c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 1.1; c.lineCap = 'round';
+      c.fillStyle = col; c.strokeStyle = col; c.lineCap = 'round';
       flakes.forEach(function (f, n) {
-        f.y += f.vy * dt * (f.big ? 0.8 : 1); f.ph += 0.01 * dt; f.rot += f.vr * dt;
-        if (f.y > Hd + 12) flakes[n] = make(true);
-        if (f.big) star(f);
-        else { c.beginPath(); c.arc(f.x + Math.sin(f.ph) * 18 * f.sway, f.y, f.r, 0, 6.283); c.fill(); }
+        if (f.born < 1) f.born = Math.min(1, f.born + 0.04 * dt);
+        if (f.melt) {
+          f.melt += 0.035 * dt;
+          if (f.melt >= 1) { flakes[n] = reborn(); return; }
+        } else {
+          f.y += f.vy * dt * (f.big ? 0.8 : 1); f.ph += 0.01 * dt; f.rot += f.vr * dt;
+          if (f.y > Hd + 16) { flakes[n] = make(true); return; }
+        }
+        f.dx = f.x + Math.sin(f.ph) * 18 * f.sway;
+        var k = f.melt ? Math.max(0, 1 - f.melt * 1.6) : f.born;
+        c.globalAlpha = alpha * (f.melt ? 1 - f.melt * 0.5 : f.born);
+        c.lineWidth = f.big ? 1.6 : 1.1;
+        if (k > 0) {
+          if (f.big) star(f.dx, f.y, f, f.r * k);
+          else { c.beginPath(); c.arc(f.dx, f.y, f.r * k, 0, 6.283); c.fill(); }
+        }
+        if (f.melt) { // the drop falls and fades
+          c.globalAlpha = alpha * (1 - f.melt);
+          drop(f.dx, f.y + f.melt * 26, f.big ? 1.5 : 1.1);
+        }
       });
+    }
+    function reborn() { // a new flake grows somewhere else
+      var f = make(false);
+      f.y = 30 + Math.random() * Hd * 0.6; f.born = 0;
+      return f;
     }
     raf = requestAnimationFrame(frame);
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
       else if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
+    });
+
+    /* a flake is clickable only where it shows: not under a box, a picture or a control */
+    var CONTROL = 'a,button,input,select,textarea,label,summary,video,iframe,canvas,img,svg,[role=button],[onclick],[contenteditable],[tabindex]';
+    function covered(el) {
+      for (; el && el !== document.body && el !== root; el = el.parentElement) {
+        if (el.id === 'xm-snow') return false;
+        if (el.matches && el.matches(CONTROL)) return true;
+        var cs = getComputedStyle(el), m = cs.backgroundColor.match(/[\d.]+/g);
+        if (cs.backgroundImage !== 'none' || (m && (m.length < 4 || +m[3] > 0.3))) return true;
+      }
+      return false;
+    }
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || (getSelection && String(getSelection()).length)) return;
+      if (covered(e.target)) return;
+      var best = null, bd = 1e9;
+      flakes.forEach(function (f) {
+        if (f.melt || f.born < 1) return;
+        var d = Math.hypot(f.dx - e.clientX, f.y - e.clientY), reach = Math.max(14, f.r + 8);
+        if (d < reach && d < bd) { best = f; bd = d; }
+      });
+      if (best) best.melt = 0.001;
     });
   }
 

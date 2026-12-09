@@ -95,9 +95,14 @@ site; Eli edits content.
   `leaderboard.js`; Eli removes a fake score on `class-stats.html` > Leaderboards (`leaderboard-admin.js`).
   It also runs **home page polls** in the news carousel (table `poll_votes`, created on first use; one
   changeable vote per browser per poll; `POST /vote`, `GET /poll?poll=id`). A poll id and its choices must be
-  listed in the Worker's `POLLS` before a slide uses it (today `thanks2026`: family, food, football, apwh). The
-  slide (`.tg-poll` in `index.html`) shows the class's percentages as bars after the student votes and
-  refreshes them every 15 s while the slide is showing; the pick is also kept in `tgPoll_2026`. Eli can also make polls on `class-stats.html` > Polls
+  listed in the Worker's `POLLS` before a slide uses it (the Thanksgiving `thanks2026` slide is gone; its id stays). **Scale polls**
+  (`news-scale.js`, loaded right after the news section): each news slide's lens can hold
+  `<div class="lk-poll" data-poll="id"><p class="lk-q"><span class="norm">Normative</span> statement</p></div>`; the script draws a
+  line with 7 stops (Strongly disagree to Strongly agree, keys `"1"`..`"7"`, `SCALE7` in the Worker), puts "You" on it, and after the
+  vote shows the class average as a marker on the line plus a small bar per stop, refreshed every 15 s while the slide shows; pick kept
+  in `scale_<id>`. The Dec. 8, 2026 stories use `chips1208 ukraine1208 school1208 zoo1208 social1208`. New ids must be added to `POLLS`
+  and the Worker re-pasted; without that, the line still works but no average shows. The carousel holds its story while the mouse is
+  over the news box or a scale poll has keyboard focus. Eli can also make polls on `class-stats.html` > Polls
   (`poll-maker.js`; table `polls`, ids `p` + base-36 time, 2 to 6 choices each with an optional reply, a kicker,
   an optional heading and message, on or off the home page): live ones come as `/api/class-stats/polls.js`
   (`window.TEACHER_POLLS`), and `home-polls.js` (right after the news section in `index.html`) puts each at the
@@ -262,7 +267,7 @@ Flashcards tab heading: eyebrow `Unit N Flashcards` + `<h2>Key Terms &amp; Conce
 `apReview_v1` (everything about progress: `spaced`, `studyLog`, `components['uN']` games/videos,
 `lastSeen`, legacy `mcq`/`drafts`). **Always read-modify-write the current value; never write back
 a copy loaded earlier** (that erases progress saved since). Others: `mcTheme`, `fcHub_v1` (Hub
-settings), `ufc_v1` (unit flashcard settings), `unitPlan_uN`, `unitTourSeen`, `u3RacerBest`, `u4VoyageBest`, `u4FleetBest`, `u4CrownBest`, `u4FleetBest`, `u5UrbanBest`, `u5Urban_v2` (The Urban Game save), `u5MinecartBest`, `u6RailsBest`, `u7TankBest`, `u8SputnikBest`, `u9FreightBest`, `empireRecords_u3` (last 25 Build the Perfect Empire results), `dailyTivin_v1` (Daily Tivin results by date, last 40 days), `unitMapPanel` (unit map side panel open/closed), `homeFold_v1` (phone home page: which of Pick what you need / unit cards / Daily Tivin are folded; defaults: Pick what you need open; unit cards, Daily Tivin and news folded), `homeUnit` (home page "We are in" pick), `apReview_v1.cumUnitsPick` (Cumulative Review units the student picked), `gamesLock_teacher`, `gamesLock_seen_uN`, `gamesWin_uN` (start of the current 60 minutes of games), `bedtimeUnlock`, `thanks_v1` (old Thanksgiving gratitude lists, no longer read), `pomoBreak_v1`, `poll_<id>` (the student's pick in a teacher poll), `siteEditDraft_v1` (site editor draft on `class-stats.html`, by page key), `classStatsId` (random browser id for class stats; sessionStorage `classStatsCode` holds the teacher code on `class-stats.html`),
+settings), `ufc_v1` (unit flashcard settings), `unitPlan_uN`, `unitTourSeen`, `u3RacerBest`, `u4VoyageBest`, `u4FleetBest`, `u4CrownBest`, `u4FleetBest`, `u5UrbanBest`, `u5Urban_v2` (The Urban Game save), `u5MinecartBest`, `u6RailsBest`, `u7TankBest`, `u8SputnikBest`, `u9FreightBest`, `empireRecords_u3` (last 25 Build the Perfect Empire results), `dailyTivin_v1` (Daily Tivin results by date, last 40 days), `unitMapPanel` (unit map side panel open/closed), `homeFold_v1` (phone home page: which of Pick what you need / unit cards / Daily Tivin are folded; defaults: Pick what you need open; unit cards, Daily Tivin and news folded), `homeUnit` (home page "We are in" pick), `apReview_v1.cumUnitsPick` (Cumulative Review units the student picked), `gamesLock_teacher`, `gamesLock_seen_uN`, `gamesWin_uN` (start of the current 60 minutes of games), `bedtimeUnlock`, `thanks_v1` (old Thanksgiving gratitude lists, no longer read), `pomoBreak_v1`, `poll_<id>` (the student's pick in a teacher poll), `scale_<id>` (the student's 1 to 7 spot in a news scale poll), `siteEditDraft_v1` (site editor draft on `class-stats.html`, by page key), `classStatsId` (random browser id for class stats; sessionStorage `classStatsCode` holds the teacher code on `class-stats.html`),
 `apwh-timer-*`, `wd-draft:<id>` (writing drafts: Writing Drills boxes by point id such as
 `u3-saq0-a`, Unit 7 FRQ Grader drill boxes as `u7-<textarea id>`), `wd-check:<id>` (Writing
 Drills "I earned this point" ticks; older ticks under `wd-check:<path>:<id>` are migrated on load).

@@ -269,30 +269,6 @@ body{line-height:1.6}
 .vc-u{background:repeating-linear-gradient(135deg,#8a93b8 0 4px,#5d6690 4px 8px)}
 .vc-bar .vc-u{color:#fff}
 .vote-chart figcaption{margin-top:8px;font-size:calc(.6rem*var(--fit,1));color:#b8c2ea;line-height:1.45}
-/* Thanksgiving poll (news slide) */
-.tg-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.tg-opts button{display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.28);color:#fff;font:700 calc(.86rem*var(--fit,1))/1.25 'Lato',sans-serif;padding:10px 12px;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
-.tg-opts button i{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--lime);color:var(--lime);font-style:normal;font-size:.75rem}
-.tg-opts button:hover{border-color:var(--lime);background:rgba(255,255,255,.1)}
-.tg-opts button:active{transform:scale(.97)}
-.tg-opts button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
-.tg-opts button.on{background:var(--lime);border-color:var(--lime);color:var(--navy)}
-.tg-opts button.on i{background:var(--navy);border-color:var(--navy);color:var(--lime)}
-.tg-opts .tg-lab{flex:1}
-.tg-opts .tg-pct{flex:none;font-weight:900;font-variant-numeric:tabular-nums}
-/* class results: each choice fills like a bar to its share of the votes */
-.tg-opts button.shown{background:linear-gradient(90deg,rgba(255,255,255,.22) var(--pct,0%),rgba(255,255,255,.04) var(--pct,0%));transition:background .6s ease}
-.tg-opts button.shown.on{background:linear-gradient(90deg,var(--lime) var(--pct,0%),rgba(255,255,255,.12) var(--pct,0%));color:#fff;border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
-.tg-opts button.shown.on .tg-lab,.tg-opts button.shown.on .tg-pct{text-shadow:0 1px 2px rgba(0,0,0,.55)}
-.tg-poll .tg-reply{margin-top:12px;min-height:4.5em;font-size:calc(.82rem*var(--fit,1));font-weight:400;color:#dce3fa}
-.tg-poll .tg-count{margin-top:4px;min-height:1.4em;font-size:calc(.72rem*var(--fit,1));color:var(--lime);font-weight:700;letter-spacing:.02em}
-@media(max-width:420px){.tg-opts{grid-template-columns:1fr}}
-/* Thanksgiving message: big type so it fills its half of the news box */
-.tg-slide{align-items:stretch}
-.tg-msg{display:flex;flex-direction:column;justify-content:center}
-.tg-msg h2{font-size:calc(clamp(2rem,4.4vw,3.6rem)*var(--fit,1))}
-.slide .tg-msg > p{font-size:calc(clamp(1.1rem,1.9vw,1.55rem)*var(--fit,1));line-height:1.4;color:#fff}
-.slide .tg-msg > p + p{margin-top:.7em;font-weight:700;color:var(--lime)}
 .news-dots{display:flex;gap:8px;align-items:center}
 .news-src{color:#b8c2ea}
 /* tools + units */
@@ -596,87 +572,86 @@ html[data-theme="dark"] .about-sum img,html[data-theme="dark"] #about > .about-q
       <span class="news-src">Current events &middot; discuss &amp; analyze</span>
     </div>
     <div class="slides">
-      <article class="slide active tg-slide">
-        <div class="tg-msg">
-          <h2>Happy Thanksgiving from Mr. Tivin!</h2>
-          <p>I am thankful for all of you, and I hope you all be safe, be smart, and have fun this break.</p>
-          <p>A reminder: we have a test first thing back from break, so make sure you study!</p>
+      <article class="slide active">
+        <div>
+          <h2>U.S. charges a Chinese CEO with sneaking Nvidia AI chips to China.</h2>
+          <p>On December 8, the Justice Department charged Shuwei &ldquo;Sam&rdquo; Shao, a Chinese electronics executive, with conspiring to send Nvidia&rsquo;s advanced AI chips to China for a computing company called Megaspeed, against U.S. export rules. Prosecutors say his companies hid who the servers were really for, and that the scheme used &ldquo;dummy&rdquo; servers to pass U.S. inspections after the real ones had already gone to China.</p>
+          <p>Two other men were charged in March over about $2.5 billion in Nvidia technology. Nvidia says it has found no evidence that Megaspeed diverted chips. These are charges, not convictions.</p>
         </div>
-        <aside class="lens tg-poll" aria-label="Thanksgiving poll">
-          <b>Quick poll &middot; Thanksgiving</b>
-          <p>What is your favorite part of Thanksgiving?</p>
-          <div class="tg-opts">
-            <button type="button" data-pick="family" aria-pressed="false"><i>A</i><span class="tg-lab">Family</span><span class="tg-pct"></span></button>
-            <button type="button" data-pick="food" aria-pressed="false"><i>B</i><span class="tg-lab">Food</span><span class="tg-pct"></span></button>
-            <button type="button" data-pick="football" aria-pressed="false"><i>C</i><span class="tg-lab">Football</span><span class="tg-pct"></span></button>
-            <button type="button" data-pick="apwh" aria-pressed="false"><i>D</i><span class="tg-lab">Studying AP World</span><span class="tg-pct"></span></button>
+        <aside class="lens">
+          <b>AP World lens &middot; Unit 8 &amp; 9</b>
+          <p>Controlling key technology has long been a tool of power between rival nations.</p>
+          <ul class="lens-q">
+            <li>How does the U.S. effort to keep AI chips from China compare to Cold War limits on selling advanced technology to the Soviet Union?</li>
+          </ul>
+          <div class="lk-poll" data-poll="chips1208">
+            <p class="lk-q"><span class="norm">Normative</span> The U.S. should block American companies from selling their most advanced AI chips to China.</p>
           </div>
-          <p class="tg-reply" aria-live="polite">Tap an answer to vote and see how the class voted. You can change your vote anytime.</p>
-          <p class="tg-count"></p>
         </aside>
       </article>
       <article class="slide">
         <div>
-          <h2>Fiona the hippo dies at the Cincinnati Zoo.</h2>
-          <p>Fiona, the 9-year-old hippo who became famous after being born six weeks early in 2017, died on November 19, the zoo announced. A necropsy (an animal autopsy) found that a visitor&rsquo;s knit hat she swallowed nearly two weeks earlier was stuck in the middle of her small intestine.</p>
-          <p>Surgery was not possible for an animal her size, so keepers tried medicine, a colonoscopy, and a vibration plate. Zoo director Dave Jenike said the staff was in shock, and fans have left flowers and crayon notes at the hippo statue on the zoo grounds.</p>
+          <h2>Hegseth drafts an order to halt Ukraine aid if the government shuts down.</h2>
+          <p>Defense Secretary Pete Hegseth has drafted an order that would stop Pentagon support for Ukraine, including intelligence, supplies, and weapons help, and pull some U.S. forces out of Europe if the federal government shuts down, the <i>Wall Street Journal</i> reported. The order is unsigned and would take effect only in a shutdown.</p>
+          <p>It follows President Trump&rsquo;s threat to cut foreign aid, including to Ukraine, if Democrats in Congress force a shutdown in the budget fight. Ukraine has fought Russia&rsquo;s full-scale invasion since February 2022. The Pentagon has not commented on the draft.</p>
         </div>
         <aside class="lens">
-          <b>AP World lens &middot; Unit 6 &amp; 9</b>
-          <p>Zoos grew in the age of empire, and today they argue that their main job is protecting animals that are disappearing in the wild.</p>
+          <b>AP World lens &middot; Unit 7 &amp; 8</b>
+          <p>Great powers have long used aid to allies as a tool of foreign policy.</p>
           <ul class="lens-q">
-            <li>How did imperialism in the 1800s bring African and Asian animals to zoos in European and American cities?</li>
-            <li><span class="norm">Normative</span> Should zoos keep visitors farther from animal habitats, even if it makes it harder to see the animals up close?</li>
-            <li>How does the worldwide following Fiona built online compare to the crowds and newspaper stories around Jumbo the elephant, sold from the London Zoo to an American circus in 1882?</li>
+            <li>How did the United States use aid, from Lend-Lease in World War II to the Marshall Plan, to support allies against its rivals?</li>
           </ul>
+          <div class="lk-poll" data-poll="ukraine1208">
+            <p class="lk-q"><span class="norm">Normative</span> The U.S. should keep helping Ukraine defend itself against Russia, even during a budget fight at home.</p>
+          </div>
         </aside>
       </article>
       <article class="slide">
         <div>
-          <h2>A record five Black governors will serve at the same time.</h2>
-          <p>In the November 3 elections, voters chose four new Black governors: Keisha Lance Bottoms in Georgia, Byron Donalds in Florida, Aaron Ford in Nevada, and David Crowley in Wisconsin. With Wes Moore re-elected in Maryland, five Black governors will serve at once in 2027, the most in U.S. history.</p>
-          <p>Before this year, only three Black governors had ever been elected in any state. Bottoms will be the first Black woman to serve as a governor, Donalds the first Black Republican elected governor, and Ford the first Black governor elected west of the Mississippi River.</p>
+          <h2>Two girls are killed in a shooting outside a Columbus elementary school.</h2>
+          <p>Two girls, ages 12 and 14, died after they were shot on the afternoon of December 8 outside Weinland Park Elementary School in Columbus. Police say an adult woman with a family connection to one of the children opened fire during a fight, and she is in custody.</p>
+          <p>Police called it an isolated, targeted attack, not a school shooting, and said the students inside were never in danger. The school went into lockdown, and buses and pickup were delayed. Columbus City Schools says both girls attended another school in the district.</p>
         </div>
         <aside class="lens">
-          <b>AP World lens &middot; Unit 5 &amp; 9</b>
-          <p>The right to vote and hold office was won step by step, from the end of slavery to the civil rights movement of the 1960s.</p>
-          <ul class="lens-q">
-            <li>How did movements for civil rights after 1945, in the United States and in South Africa, use protest to win political rights for Black citizens?</li>
-            <li><span class="norm">Normative</span> Should voters consider whether their leaders reflect the people they represent, or judge candidates only on their ideas?</li>
-            <li>How does this record compare to Reconstruction after the Civil War, when Black Americans first won public office in the South and then lost those gains?</li>
-          </ul>
+          <b>Close to home &middot; Ohio</b>
+          <p>Columbus is about 100 miles up I-71 from Cincinnati. Police are still investigating.</p>
+          <div class="lk-poll" data-poll="school1208">
+            <p class="lk-q"><span class="norm">Normative</span> Cities should put more police officers near schools at drop-off and pickup times.</p>
+          </div>
         </aside>
       </article>
       <article class="slide">
         <div>
-          <h2>A mathematician says he and Claude proved the Riemann hypothesis.</h2>
-          <p>On November 20, Levent Alp&ouml;ge, a mathematician at Anthropic (the company that makes Claude, the AI that helped build this site), posted a four-page note saying he and Claude had found a proof of the Riemann hypothesis. The famous problem about prime numbers was first posed in 1859 and carries a $1 million prize.</p>
-          <p>The proof is written in Lean, a computer language that can check every step, and independent researchers, including MIT&rsquo;s Andrew Sutherland, say the code runs without errors. Experts are still checking that it proves the real problem, so the claim is not yet confirmed.</p>
+          <h2>The Cincinnati Zoo&rsquo;s new baby giraffe is named Dolly.</h2>
+          <p>The Cincinnati Zoo announced on December 8 that its newest giraffe calf is named Dolly, after the late country singer Dolly Parton. She was born just before midnight on November 16 to mom Tessa and dad Zeke, and thousands watched on the zoo&rsquo;s first livestream of an animal birth.</p>
+          <p>At her last checkup, Dolly weighed 99 pounds and stood nearly 6 feet tall. She is Tessa&rsquo;s fifth and final calf and the 18th giraffe born at the zoo since 1889. An Ohio woman picked the name after winning a zoo drawing.</p>
         </div>
         <aside class="lens">
-          <b>AP World lens &middot; Unit 5 &amp; 9</b>
-          <p>New tools for checking ideas, from the experiments of the Scientific Revolution to computers today, change how knowledge is made.</p>
+          <b>AP World lens &middot; Unit 2 &amp; 4</b>
+          <p>Giraffes have amazed people far from Africa for centuries.</p>
           <ul class="lens-q">
-            <li>How did the Scientific Revolution change the way Europeans decided what was true, and how did those ideas feed the Enlightenment?</li>
-            <li><span class="norm">Normative</span> If an AI does much of the work on a famous discovery, who should get the credit and the prize?</li>
-            <li>How does the spread of computers and AI after 2000 compare to the spread of the printing press in the 1400s and 1500s in changing who can share new ideas?</li>
+            <li>In 1414, during the era of Zheng He&rsquo;s voyages, a giraffe from East Africa reached the Ming emperor&rsquo;s court. What did gifts like this show about trade and diplomacy in the Indian Ocean?</li>
           </ul>
+          <div class="lk-poll" data-poll="zoo1208">
+            <p class="lk-q"><span class="norm">Normative</span> Zoos do more good than harm for wild animals.</p>
+          </div>
         </aside>
       </article>
       <article class="slide">
         <div>
-          <h2><i>Grand Theft Auto VI</i> breaks entertainment sales records.</h2>
-          <p>The video game <i>Grand Theft Auto VI</i>, rated M for Mature, came out on November 19. Its publisher, Take-Two, told regulators that it sold 32.5 million copies before launch and about $3.79 billion worldwide by the end of its first day, which the company calls the biggest launch in entertainment history.</p>
-          <p>The previous game in the series earned about $800 million on its first day in 2013. Fans also spent more than 132 million hours watching others play the game online on launch day, a streaming record.</p>
+          <h2>Britain will ban social media accounts for kids under 16.</h2>
+          <p>Starting May 26, 2027, children under 16 in Britain will not be allowed to have accounts on apps such as Instagram, TikTok, Snapchat, YouTube, and X, under rules sent to Parliament on December 8. Apps like Spotify and Duolingo are exempt.</p>
+          <p>The regulator Ofcom will enforce the ban, and companies that break it could be fined up to 10% of their worldwide revenue. YouTube and Meta warn that a blanket ban could push kids toward less safe corners of the internet. Australia started a similar ban in December 2025.</p>
         </div>
         <aside class="lens">
-          <b>AP World lens &middot; Unit 9</b>
-          <p>New technology lets one piece of popular culture reach the whole world on the same day.</p>
+          <b>AP World lens &middot; Unit 4 &amp; 9</b>
+          <p>Governments have long tried to control new ways of sharing ideas.</p>
           <ul class="lens-q">
-            <li>How did technologies after 1900, from radio and television to the internet, help popular culture spread across the globe?</li>
-            <li><span class="norm">Normative</span> Should governments limit violent video games for teenagers, or leave the choice to families?</li>
-            <li>How does the worldwide reach of American video games today compare to the spread of Hollywood movies and American music after World War II?</li>
+            <li>How does this compare to the ways rulers and churches tried to control what was printed after the printing press spread in the late 1400s?</li>
           </ul>
+          <div class="lk-poll" data-poll="social1208">
+            <p class="lk-q"><span class="norm">Normative</span> The U.S. should ban social media accounts for everyone under 16, as Britain plans to.</p>
+          </div>
         </aside>
       </article>
     </div>
@@ -686,6 +661,8 @@ html[data-theme="dark"] .about-sum img,html[data-theme="dark"] #about > .about-q
       <button class="arrow" id="next" aria-label="Next story">&rarr;</button>
     </div>
   </section>
+  <!-- agree/disagree scale polls on the news slides (.lk-poll; class-stats Worker POLLS) -->
+  <script src="news-scale.js?v=20261208"></script>
   <!-- polls made on class-stats.html > Polls become the first news slides (home-polls.js) -->
   <script src="/api/class-stats/polls.js"></script><script src="home-polls.js?v=20261207"></script>
 
@@ -1032,103 +1009,14 @@ html[data-theme="dark"] .about-sum img,html[data-theme="dark"] #about > .about-q
     slides.forEach(function(x,k){ x.classList.toggle('leaving', k===prev && k!==i); x.classList.toggle('active', k===i); });
     dots.forEach(function(x,k){ x.classList.toggle('active', k===i); });
   }
-  function restart(){ clearInterval(timer); timer = setInterval(function(){ show(i+1); }, 15000); }
+  // Hold the story while the mouse is over the news box or a poll in it has keyboard focus.
+  var newsBox = $('news');
+  function busy(){ return newsBox && (newsBox.matches(':hover') || (document.activeElement && newsBox.contains(document.activeElement) && !!document.activeElement.closest('.lk-poll'))); }
+  function restart(){ clearInterval(timer); timer = setInterval(function(){ if (!busy()) show(i+1); }, 15000); }
   dots.forEach(function(x,n){ x.addEventListener('click', function(){ show(n); restart(); }); });
   $('prev').addEventListener('click', function(){ show(i-1); restart(); });
   $('next').addEventListener('click', function(){ show(i+1); restart(); });
   restart();
-
-  // Thanksgiving poll on the first news slide. The vote goes to the class-stats Worker
-  // (POST /vote, GET /poll; one vote per browser, changeable) and the class totals show as
-  // bars once this browser has voted, refreshed every 15 s while the poll is on screen.
-  // Off the live site (or if the Worker fails) it still works, without class totals.
-  var poll = document.querySelector('.tg-poll');
-  if (poll){
-    var POLL_ID = 'thanks2026';
-    var REPLIES = {
-      family: 'Great pick. Ask a grandparent what history they lived through. Their stories are primary sources!',
-      food: 'Same here. Turkey, potatoes, corn, and pumpkin all came from the Americas: the Columbian Exchange is on your plate.',
-      football: 'Fair enough. Just save some time to study for the test after break.',
-      apwh: 'Correct answer. See you at the test first thing back from break!'
-    };
-    var pollBtns = [].slice.call(poll.querySelectorAll('[data-pick]'));
-    var pollReply = poll.querySelector('.tg-reply');
-    var pollCount = poll.querySelector('.tg-count');
-    var myPick = null, lastCounts = null;
-    function pollBase(){
-      if (window.CLASS_STATS_URL) return window.CLASS_STATS_URL;
-      var h = location.hostname;
-      if (/(^|\.)tivinteaches\.com$/.test(h)) return '/api/class-stats';
-      if (/ap-review-site\.(pages\.dev|elitivin\.workers\.dev)$/.test(h)) return 'https://tivinteaches.com/api/class-stats';
-      return null;
-    }
-    function pollWho(){
-      var id = null;
-      try { id = localStorage.getItem('classStatsId'); } catch(e){}
-      if (id && /^[a-z0-9-]{16,40}$/.test(id)) return id;
-      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 14);
-      try { localStorage.setItem('classStatsId', id); } catch(e){}
-      return id;
-    }
-    function drawPoll(){
-      pollBtns.forEach(function(b){
-        var k = b.getAttribute('data-pick'), on = k === myPick;
-        b.classList.toggle('on', on);
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        var pct = b.querySelector('.tg-pct');
-        if (myPick && lastCounts && lastCounts.n){
-          var p = Math.round(100 * (lastCounts.counts[k] || 0) / lastCounts.n);
-          b.style.setProperty('--pct', p + '%');
-          b.classList.add('shown');
-          pct.textContent = p + '%';
-        } else {
-          b.style.removeProperty('--pct');
-          b.classList.remove('shown');
-          pct.textContent = '';
-        }
-      });
-      if (myPick && REPLIES[myPick]) pollReply.textContent = REPLIES[myPick];
-      if (myPick && lastCounts && lastCounts.n){
-        pollCount.textContent = 'Class results: ' + lastCounts.n + (lastCounts.n === 1 ? ' vote' : ' votes') + ' so far, updating live.';
-      } else {
-        pollCount.textContent = '';
-      }
-    }
-    function gotCounts(d){
-      if (d && d.counts && typeof d.n === 'number'){ lastCounts = d; drawPoll(); fitNews(); }
-    }
-    function loadCounts(){
-      var base = pollBase(); if (!base || !myPick) return;
-      fetch(base + '/poll?poll=' + POLL_ID, { cache: 'no-store' })
-        .then(function(r){ return r.ok ? r.json() : null; }).then(gotCounts).catch(function(){});
-    }
-    function sendVote(pick){
-      var base = pollBase(); if (!base) return;
-      fetch(base + '/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ poll: POLL_ID, who: pollWho(), pick: pick }) })
-        .then(function(r){ return r.ok ? r.json() : null; }).then(gotCounts).catch(function(){});
-    }
-    try { myPick = localStorage.getItem('tgPoll_2026'); } catch(e){}
-    if (!REPLIES[myPick]) myPick = null;
-    drawPoll();
-    loadCounts();
-    pollBtns.forEach(function(b){
-      b.addEventListener('click', function(){
-        var pick = b.getAttribute('data-pick');
-        if (pick === myPick) return;
-        myPick = pick;
-        try { localStorage.setItem('tgPoll_2026', pick); } catch(e){}
-        drawPoll();
-        sendVote(pick);
-        fitNews();
-        restart();
-      });
-    });
-    // Live refresh while the poll slide is showing and the tab is visible.
-    setInterval(function(){
-      if (document.visibilityState === 'visible' && poll.closest('.slide').classList.contains('active')) loadCounts();
-    }, 15000);
-  }
 
   // All slides share one grid cell, so the block is as tall as the longest story.
   // Scale each shorter story's type up (--fit) until it fills that height.

@@ -173,8 +173,16 @@ async function topScores(env, game) {
 
 // Home page polls (news carousel): one vote per browser per poll, which it may change.
 // Add a poll here (id: its choices) before the page uses it. Results are public counts.
+// Scale polls (news-scale.js) use the keys "1" to "7" (strongly disagree to strongly agree);
+// the page works out the class average from the counts.
+const SCALE7 = ["1", "2", "3", "4", "5", "6", "7"];
 const POLLS = {
-  thanks2026: ["family", "food", "football", "apwh"]
+  thanks2026: ["family", "food", "football", "apwh"],
+  chips1208: SCALE7,
+  ukraine1208: SCALE7,
+  school1208: SCALE7,
+  zoo1208: SCALE7,
+  social1208: SCALE7
 };
 let pollReady = false;
 async function pollTable(env) {

@@ -363,7 +363,8 @@
     var c = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), Wd = 0, Hd = 0;
     function size() { Wd = innerWidth; Hd = innerHeight; cv.width = Wd * dpr; cv.height = Hd * dpr; }
     size(); addEventListener('resize', size);
-    var N = Math.max(34, Math.min(80, Math.round(innerWidth / 20))), flakes = [];
+    // 25% fewer flakes than before (Eli, 2026-12-13): was max(34, min(80, width / 20)).
+    var N = Math.max(26, Math.min(60, Math.round(innerWidth / 27))), flakes = [];
     function make(top) {
       var big = Math.random() < 0.28;
       return { x: Math.random() * Wd, y: top ? -16 - Math.random() * 40 : Math.random() * Hd,
